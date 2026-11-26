@@ -1,0 +1,961 @@
+<title>Major Booking</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: club hall map as the hero, booking ticket docked on the right (stacks under the map on phones). Single dark "lounge" look by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #0f111b;
+  --surface: #161926;
+  --surface-2: #1e2233;
+  --line: #2b3048;
+  --text: #edeae2;
+  --muted: #9a9cb0;
+  --gold: #e9b44c;
+  --gold-ink: #1a1408;
+  --danger: #ff6b6b;
+  --ok: #4fd1a5;
+  --z-standard: #6aa9ff;
+  --z-vip: #ff7d95;
+  --z-comfort: #b291ff;
+  --z-ps5: #4fd1a5;
+  --busy: #262a3c;
+  --f-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 20px 8px; }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.logo { font-family: var(--f-display); font-weight: 800; font-size: 26px; letter-spacing: .08em; color: var(--gold); }
+.brand .sub { color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.nav { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.nav a { color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.nav a[aria-current="page"] { background: var(--surface-2); color: var(--text); }
+
+.hero { padding-block: 20px 20px; }
+.hero h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.hero p { color: var(--muted); margin: 0; max-width: 62ch; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+
+/* picker */
+.picker { display: grid; gap: 14px; padding: 16px; margin-bottom: 16px; }
+.prow { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; }
+.plbl { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.chips.scroll { position: relative; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.chip { flex: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 14px; line-height: 1.2; text-align: center; }
+.chip small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+.chip:hover:not(:disabled) { border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.chip[aria-pressed="true"] small { color: var(--gold-ink); opacity: .75; }
+.chip:disabled { opacity: .35; cursor: not-allowed; }
+.chip .tag { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--ok); }
+.chip[aria-pressed="true"] .tag { color: var(--gold-ink); }
+
+/* layout */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } .prow { grid-template-columns: 1fr; gap: 6px; } }
+
+.mapcard { padding: 16px; min-width: 0; }
+.maphead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.session { font-weight: 700; }
+.session .mono { color: var(--gold); margin-left: 6px; font-weight: 600; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--muted); display: inline-block; }
+.sw.free { background: var(--surface-2); }
+.sw.sel { background: var(--gold); border-color: var(--gold); }
+.sw.busy { background: repeating-linear-gradient(45deg, var(--busy) 0 3px, var(--line) 3px 5px); border-color: var(--line); }
+.sw.held { border-style: dashed; border-color: var(--gold); background: transparent; }
+.sw.off { border-style: dotted; opacity: .5; }
+.mapscroll { overflow-x: auto; border-radius: 10px; }
+#hall { display: block; width: 100%; min-width: 640px; height: auto; }
+
+/* svg */
+.floor { fill: var(--bg); stroke: var(--line); stroke-width: 2; }
+.room { stroke-width: 1.5; }
+.room-standard { fill: color-mix(in srgb, var(--z-standard) 6%, var(--surface)); stroke: color-mix(in srgb, var(--z-standard) 35%, transparent); }
+.room-vip { fill: color-mix(in srgb, var(--z-vip) 6%, var(--surface)); stroke: color-mix(in srgb, var(--z-vip) 35%, transparent); }
+.room-comfort { fill: color-mix(in srgb, var(--z-comfort) 6%, var(--surface)); stroke: color-mix(in srgb, var(--z-comfort) 35%, transparent); }
+.room-ps5 { fill: color-mix(in srgb, var(--z-ps5) 6%, var(--surface)); stroke: color-mix(in srgb, var(--z-ps5) 35%, transparent); }
+.room-desk { fill: var(--surface-2); stroke: var(--line); }
+.rname { font-family: var(--f-display); font-weight: 700; font-size: 17px; letter-spacing: .04em; }
+.rname.z-standard { fill: var(--z-standard); } .rname.z-vip { fill: var(--z-vip); } .rname.z-comfort { fill: var(--z-comfort); } .rname.z-ps5 { fill: var(--z-ps5); }
+.rprice { font-family: var(--f-mono); font-size: 12px; fill: var(--muted); }
+.rlabel { font-family: var(--f-body); font-size: 14px; font-weight: 600; fill: var(--muted); }
+.entry { fill: var(--gold); }
+.entry-t { font-family: var(--f-body); font-size: 12px; font-weight: 700; fill: var(--gold); letter-spacing: .12em; }
+
+.seat .chair { fill: var(--surface-2); stroke-width: 2; transition: fill .15s; }
+.seat .mon { fill: var(--line); }
+.seat .num { font-family: var(--f-mono); font-size: 15px; font-weight: 600; fill: var(--text); text-anchor: middle; pointer-events: none; }
+.seat.z-standard .chair { stroke: var(--z-standard); } .seat.z-vip .chair { stroke: var(--z-vip); }
+.seat.z-comfort .chair { stroke: var(--z-comfort); } .seat.z-ps5 .chair { stroke: var(--z-ps5); }
+.seat.st-free, .seat.st-sel { cursor: pointer; }
+.seat.st-free:hover .chair { fill: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); }
+.seat.st-free.z-standard .mon { fill: var(--z-standard); } .seat.st-free.z-vip .mon { fill: var(--z-vip); }
+.seat.st-free.z-comfort .mon { fill: var(--z-comfort); } .seat.st-free.z-ps5 .mon { fill: var(--z-ps5); }
+.seat.st-sel .chair, .seat.st-mine .chair { fill: var(--gold); stroke: var(--gold); }
+.seat.st-sel .num, .seat.st-mine .num { fill: var(--gold-ink); }
+.seat.st-sel .mon, .seat.st-mine .mon { fill: var(--gold); }
+.seat.st-busy .chair { fill: url(#hatch); stroke: var(--line); }
+.seat.st-busy .num { fill: var(--muted); }
+.seat.st-held .chair { fill: var(--surface); stroke: var(--gold); stroke-dasharray: 5 4; }
+.seat.st-held .num { fill: var(--gold); }
+.seat.st-off .chair { fill: none; stroke: var(--muted); stroke-dasharray: 2 4; opacity: .5; }
+.seat.st-off .num { fill: var(--muted); opacity: .5; }
+.seat:focus { outline: none; }
+.seat:focus-visible .chair { stroke: var(--text); stroke-width: 3.5; }
+
+.zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+.zone { background: var(--surface-2); border-radius: 10px; padding: 12px; border-top: 3px solid var(--zc); min-width: 0; }
+.zone h3 { margin: 0; font-family: var(--f-display); font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--zc); }
+.zone p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+.zone .pr { font-family: var(--f-mono); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.zone .pr span:last-child { white-space: nowrap; }
+.zone .dtype { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+
+/* side ticket */
+.side { padding: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.side h2 { font-family: var(--f-display); font-size: 18px; font-weight: 700; margin: 0 0 12px; text-wrap: balance; }
+.sess { display: flex; justify-content: space-between; gap: 8px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+.sess .mono { color: var(--gold); }
+.empty { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.sel-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.sel-list li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 10px; align-items: center; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.zdot { width: 10px; height: 10px; border-radius: 50%; background: var(--zc); }
+.x { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.x:hover { color: var(--danger); }
+.calc { font-size: 13px; color: var(--muted); display: grid; gap: 2px; margin-bottom: 10px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 14px; }
+.total strong { font-family: var(--f-display); font-size: 24px; color: var(--gold); }
+.btn { display: block; width: 100%; border-radius: 12px; padding: 13px 16px; font-weight: 700; border: 1px solid transparent; text-align: center; }
+.btn.primary { background: var(--gold); color: var(--gold-ink); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--text); margin-top: 8px; }
+.btn.small { width: auto; display: inline-block; padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+.fine { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.back { background: none; border: 0; color: var(--muted); padding: 0; margin-bottom: 10px; font-size: 14px; }
+.back:hover { color: var(--text); }
+.field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.field input, .field select, .inp { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; color: var(--text); font-weight: 500; width: 100%; min-width: 0; }
+.field input:focus, .inp:focus { border-color: var(--gold); outline: none; }
+.err { color: var(--danger); font-size: 13px; min-height: 1em; margin: 0 0 8px; }
+.timer { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.timer span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.timer strong { font-family: var(--f-mono); font-size: 28px; color: var(--gold); }
+.tbar { height: 4px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 6px 0 14px; }
+.tbar i { display: block; height: 100%; background: var(--gold); transition: width 1s linear; }
+.paym { display: grid; gap: 8px; margin-bottom: 14px; }
+.pm { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.pm input { accent-color: var(--gold); }
+.pm:has(input:checked) { border-color: var(--gold); }
+.pm small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+.okmark { width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 18%, transparent); display: grid; place-items: center; margin-bottom: 12px; }
+.code { font-family: var(--f-mono); font-size: 30px; font-weight: 600; letter-spacing: .12em; color: var(--gold); background: var(--surface-2); border-radius: 10px; padding: 10px; text-align: center; margin: 8px 0 12px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin-bottom: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; font-weight: 600; }
+
+.mobilebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mobilebar strong { font-family: var(--f-display); color: var(--gold); }
+.mobilebar .btn { width: auto; }
+@media (min-width: 961px) { .mobilebar { display: none; } }
+
+/* admin */
+.gate { max-width: 420px; padding: 22px; margin-top: 20px; }
+.gate h2 { font-family: var(--f-display); font-size: 20px; margin: 0 0 6px; }
+.gate p { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+.gate .row { display: flex; gap: 8px; }
+.gate .row .btn { width: auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; }
+.stat { padding: 14px; }
+.stat span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.stat strong { display: block; font-family: var(--f-display); font-size: 24px; margin-top: 4px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0 14px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; color: var(--muted); font-weight: 700; }
+.tab[aria-selected="true"] { color: var(--text); border-color: var(--gold); }
+.panel { padding: 16px; margin-bottom: 16px; }
+.panel h3 { font-family: var(--f-display); font-size: 15px; margin: 0 0 12px; letter-spacing: .02em; }
+.tblwrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.paid { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.pill.hold { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.pill.block { background: color-mix(in srgb, var(--z-comfort) 20%, transparent); color: var(--z-comfort); }
+.pill.dead { background: var(--surface-2); color: var(--muted); }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.mini { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
+.mini:hover { border-color: var(--muted); }
+.mini.danger { color: var(--danger); }
+.formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.zedit { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.zedit .zone { padding: 14px; }
+.zedit .field { margin-bottom: 8px; }
+.ptbl td { padding: 4px 6px; } .ptbl th { padding: 4px 6px; } .ptbl td:first-child { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.ptbl .inp { padding: 7px 8px; min-width: 84px; }
+.seatgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.stoggle { background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--zc); border-radius: 9px; padding: 8px 10px; text-align: left; font-size: 13px; font-weight: 700; }
+.stoggle small { display: block; font-weight: 500; color: var(--ok); }
+.stoggle[aria-pressed="false"] small { color: var(--danger); }
+.stoggle[aria-pressed="false"] { opacity: .65; }
+.chk { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+.chk input { accent-color: var(--gold); width: 18px; height: 18px; }
+.savebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.savebar .btn { width: auto; }
+.note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+
+.foot { color: var(--muted); font-size: 12px; margin-top: 22px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.dot.live { background: var(--ok); }
+
+#toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 50; max-width: calc(100% - 32px); }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo">MAJOR</span><span class="sub">cyberlounge · Костанай, ул. Толстого, 27 · 24/7</span></div>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#" id="navClient">Бронирование</a>
+      <a href="#admin" id="navAdmin">Админка</a>
+    </nav>
+  </header>
+
+  <!-- CLIENT -->
+  <main id="client">
+    <section class="hero">
+      <h1>Забронируй место в клубе</h1>
+      <p>Выбери день, время и место на схеме. Пока ты оплачиваешь, места держатся за тобой, и никто их не займёт. Вопросы: <span class="mono">+7 707 373 12 23</span></p>
+    </section>
+
+    <section class="card picker" aria-label="Выбор сеанса">
+      <div class="prow"><div class="plbl">День</div><div class="chips" id="dates"></div></div>
+      <div class="prow"><div class="plbl">Начало</div><div class="chips scroll" id="times"></div></div>
+      <div class="prow"><div class="plbl">Длительность</div><div class="chips" id="durs"></div></div>
+    </section>
+
+    <div class="layout">
+      <section class="card mapcard" aria-label="Схема зала">
+        <div class="maphead">
+          <div class="session" id="sessionLabel"></div>
+          <div class="legend">
+            <span><i class="sw free"></i>свободно</span>
+            <span><i class="sw sel"></i>выбрано</span>
+            <span><i class="sw held"></i>на брони</span>
+            <span><i class="sw busy"></i>занято</span>
+            <span><i class="sw off"></i>не работает</span>
+          </div>
+        </div>
+        <div class="mapscroll"><svg id="hall" viewBox="0 0 1000 640" role="group" aria-label="Схема зала Major"></svg></div>
+        <div class="zones" id="zoneInfo"></div>
+      </section>
+      <aside class="card side" id="side" aria-live="polite"></aside>
+    </div>
+  </main>
+
+  <!-- ADMIN -->
+  <main id="admin" hidden>
+    <section class="card gate" id="gate">
+      <h2>Вход для администратора</h2>
+      <p>Здесь клуб меняет цены, часы работы, места и видит все брони. Демо-PIN: <span class="mono">1234</span></p>
+      <form class="row" id="gateForm">
+        <input class="inp mono" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN">
+        <button class="btn primary" type="submit">Войти</button>
+      </form>
+      <p class="err" id="gateErr"></p>
+    </section>
+
+    <section id="adminPanel" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="bookings">Брони</button>
+        <button class="tab" role="tab" data-tab="prices">Тарифы</button>
+        <button class="tab" role="tab" data-tab="seats">Места</button>
+        <button class="tab" role="tab" data-tab="settings">Часы и настройки</button>
+      </div>
+
+      <div data-pane="bookings">
+        <div class="card panel">
+          <h3>Брони на день</h3>
+          <div class="chips" id="adminDates" style="margin-bottom:12px"></div>
+          <div class="tblwrap"><table>
+            <thead><tr><th>Время</th><th>Места</th><th>Клиент</th><th>Телефон</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
+            <tbody id="bkRows"></tbody>
+          </table></div>
+        </div>
+        <div class="card panel">
+          <h3>Закрыть места (турнир, ремонт, корпоратив)</h3>
+          <form class="formgrid" id="blockForm">
+            <label class="field">Зона<select id="bZone"></select></label>
+            <label class="field">С<select id="bStart"></select></label>
+            <label class="field">Часов<select id="bDur"></select></label>
+            <label class="field">Комментарий<input id="bNote" placeholder="Турнир CS2"></label>
+            <label class="field"><span>&nbsp;</span><button class="btn primary" type="submit">Закрыть</button></label>
+          </form>
+        </div>
+      </div>
+
+      <div data-pane="prices" hidden>
+        <div class="card panel">
+          <h3>Зоны и цены</h3>
+          <div class="zedit" id="zoneEdit"></div>
+        </div>
+        <div class="card panel">
+          <h3>Пакеты</h3>
+          <p class="note" style="margin:0 0 12px">«2+1» — 3 часа по цене двух, «3+2» — 5 часов по цене трёх, «Ночь» — с 22:00 до 08:00. Часы ночного пакета меняются во вкладке «Часы и настройки».</p>
+          <div class="savebar"><button class="btn primary" id="savePrices">Сохранить тарифы</button></div>
+        </div>
+      </div>
+
+      <div data-pane="seats" hidden>
+        <div class="card panel">
+          <h3>Места в работе</h3>
+          <div class="seatgrid" id="seatToggles"></div>
+          <p class="note">Нажми на место, чтобы вывести его из работы. Клиенты увидят его как «не работает».</p>
+        </div>
+      </div>
+
+      <div data-pane="settings" hidden>
+        <div class="card panel">
+          <h3>Часы работы и бронь</h3>
+          <div class="formgrid">
+            <label class="field">Открытие, ч<input id="sOpen" type="number" min="0" max="23"></label>
+            <label class="field">Закрытие, ч<input id="sClose" type="number" min="1" max="24"></label>
+            <label class="field">Пакет «Ночь» с, ч<input id="sNightFrom" type="number" min="18" max="23"></label>
+            <label class="field">«Ночь» до, ч (утро)<input id="sNightTo" type="number" min="4" max="12"></label>
+            <label class="field">Держать бронь, мин<input id="sHold" type="number" min="1" max="60"></label>
+          </div>
+          <label class="chk" style="margin:6px 0 14px"><input type="checkbox" id="sDemo"> Показывать демо-занятость (для презентации)</label>
+          <div class="savebar">
+            <button class="btn primary" id="saveSettings">Сохранить</button>
+            <button class="btn ghost small" id="resetDemo" style="margin-top:0">Сбросить демо-данные</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div class="mobilebar" id="mobilebar" hidden>
+  <div><div id="mbCount" style="font-size:13px;color:var(--muted)"></div><strong id="mbTotal"></strong></div>
+  <button class="btn primary" id="mbGo">Далее</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- config & hall ---------- */
+/* Prices and hardware from the club's 2GIS card (updated 2 Jul 2025). wd = будни, we = выходные.
+   h1 = 1 час, p3 = пакет «2+1» (3 ч), p5 = пакет «3+2» (5 ч), night = «Ночь». */
+const DEFAULT_CONFIG = {
+  zones: {
+    standard: { name: "Standart",    spec: "RTX 4070 · Asus TUF 280 Гц · HyperX Haste 2 · HyperX Cloud II", friWeekend: true,
+                wd: { h1: 1000, p3: 2000, p5: 3000, night: 4000 }, we: { h1: 1250, p3: 2500, p5: 3750, night: 4500 } },
+    comfort:  { name: "Comfort",     spec: "RTX 4070 · Asus Swift 380 Гц · Logitech Superlight · G Pro", friWeekend: false,
+                wd: { h1: 1250, p3: 2500, p5: 3750, night: 4500 }, we: { h1: 1500, p3: 3000, p5: 4500, night: 5000 } },
+    vip:      { name: "VIP 2",       spec: "RTX 4070 · BenQ Zowie 360 Гц · Logitech Superlight · G Pro", friWeekend: false,
+                wd: { h1: 1500, p3: 3000, p5: 4500, night: 5500 }, we: { h1: 1750, p3: 3500, p5: 5250, night: 6000 } },
+    ps5:      { name: "VIP 1 · PS5", spec: "Отдельная комната с PlayStation 5, цена за всю комнату", friWeekend: false,
+                wd: { h1: 10000, p3: 20000, p5: 30000, night: 35000 }, we: { h1: 12500, p3: 25000, p5: 37500, night: 40000 } }
+  },
+  openHour: 0, closeHour: 24, nightFrom: 22, nightTo: 8,
+  holdMin: 10, demoBusy: true, off: []
+};
+const ZONE_KEYS = ["standard", "comfort", "vip", "ps5"];
+const PKG_KEYS = ["h1", "p3", "p5", "night"];
+const PKG_LABEL = { h1: "1 час", p3: "2+1 (3 ч)", p5: "3+2 (5 ч)", night: "Ночь" };
+
+/* Hall layout is illustrative: the real seat plan comes from the club. */
+const ROOMS = [
+  { zone: "standard", x: 30,  y: 30,  w: 550, h: 390 },
+  { zone: "comfort",  x: 600, y: 30,  w: 370, h: 280 },
+  { zone: "vip",      x: 600, y: 330, w: 370, h: 280 },
+  { zone: "ps5",      x: 30,  y: 440, w: 300, h: 170 }
+];
+const SEATS = [];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+  const n = r * 4 + c + 1;
+  SEATS.push({ id: "S" + String(n).padStart(2, "0"), zone: "standard", label: String(n).padStart(2, "0"), x: 70 + c * 125, y: 125 + r * 100, w: 76, h: 52 });
+}
+for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+  const n = r * 3 + c + 1;
+  SEATS.push({ id: "C0" + n, zone: "comfort", label: "C" + n, x: 630 + c * 110, y: 125 + r * 100, w: 86, h: 56 });
+}
+for (let c = 0; c < 5; c++) SEATS.push({ id: "V0" + (c + 1), zone: "vip", label: "V" + (c + 1), x: 622 + c * 68, y: 445, w: 58, h: 54 });
+SEATS.push({ id: "P01", zone: "ps5", label: "PS5", x: 60, y: 530, w: 240, h: 60, sofa: true });
+const SEAT_BY_ID = Object.fromEntries(SEATS.map((s, i) => [s.id, Object.assign(s, { idx: i })]));
+
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Math.round(n).toLocaleString("ru-RU") + " ₸";
+const pad = (n) => String(n).padStart(2, "0");
+const hh = (h) => pad(h % 24) + ":00";
+const WD = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const MON = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+const dstr = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const dparse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const tsOf = (ds, hour) => dparse(ds).getTime() + hour * 3600e3;
+const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+function days(n) { const out = []; const t = new Date(); t.setHours(0, 0, 0, 0); for (let i = 0; i < n; i++) { const d = new Date(t); d.setDate(t.getDate() + i); out.push(d); } return out; }
+function dayLabel(ds, i) { const d = dparse(ds); return { top: i === 0 ? "Сегодня" : i === 1 ? "Завтра" : WD[d.getDay()], sub: d.getDate() + " " + MON[d.getMonth()] }; }
+function h32(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800); }
+
+function sanitizeConfig(raw) {
+  const c = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  if (!raw || typeof raw !== "object") return c;
+  for (const k of ZONE_KEYS) {
+    const z = raw.zones && raw.zones[k];
+    if (z && typeof z === "object") {
+      if (typeof z.name === "string" && z.name.trim()) c.zones[k].name = z.name.slice(0, 40);
+      if (typeof z.spec === "string") c.zones[k].spec = z.spec.slice(0, 120);
+      if (typeof z.friWeekend === "boolean") c.zones[k].friWeekend = z.friWeekend;
+      for (const t of ["wd", "we"]) for (const p of PKG_KEYS) c.zones[k][t][p] = Math.max(0, num(z[t] && z[t][p], c.zones[k][t][p]));
+    }
+  }
+  for (const k of ["openHour", "closeHour", "nightFrom", "nightTo", "holdMin"]) c[k] = num(raw[k], c[k]);
+  c.openHour = Math.min(23, Math.max(0, c.openHour)); c.closeHour = Math.min(24, Math.max(c.openHour + 1, c.closeHour));
+  c.holdMin = Math.min(60, Math.max(1, c.holdMin));
+  if (typeof raw.demoBusy === "boolean") c.demoBusy = raw.demoBusy;
+  if (Array.isArray(raw.off)) c.off = raw.off.filter((id) => typeof id === "string" && SEAT_BY_ID[id]);
+  return c;
+}
+function sanitizeBooking(id, b) {
+  if (!b || typeof b !== "object") return null;
+  const seats = Array.isArray(b.seats) ? b.seats.filter((s) => typeof s === "string" && SEAT_BY_ID[s]) : [];
+  if (!seats.length) return null;
+  return {
+    id, seats, date: String(b.date || ""), status: String(b.status || ""),
+    startTs: num(b.startTs, 0), endTs: num(b.endTs, 0), holdUntil: num(b.holdUntil, 0),
+    name: String(b.name || "").slice(0, 60), phone: String(b.phone || "").slice(0, 24),
+    total: num(b.total, 0), code: String(b.code || "").slice(0, 12), label: String(b.label || "").slice(0, 40),
+    createdAt: num(b.createdAt, 0)
+  };
+}
+
+/* ---------- storage: local by default, shared db when the viewer can write ---------- */
+const store = {
+  mode: "local", cfg: sanitizeConfig(null), bookings: [], db: null, status: "local",
+  loadLocal() {
+    try { this.cfg = sanitizeConfig(JSON.parse(localStorage.getItem("major.cfg") || "null")); } catch { this.cfg = sanitizeConfig(null); }
+    try {
+      const raw = JSON.parse(localStorage.getItem("major.bookings") || "[]");
+      this.bookings = Array.isArray(raw) ? raw.map((b) => sanitizeBooking(b.id, b)).filter(Boolean) : [];
+    } catch { this.bookings = []; }
+  },
+  saveLocal() {
+    try { localStorage.setItem("major.cfg", JSON.stringify(this.cfg)); localStorage.setItem("major.bookings", JSON.stringify(this.bookings)); } catch {}
+  },
+  async addBooking(b) {
+    if (this.mode === "shared") {
+      const { id, ...body } = b;
+      await this.db.collection("bookings").doc(id).set(body);
+      if (!this.bookings.some((x) => x.id === id)) this.bookings.push(b);
+    } else { this.bookings.push(b); this.saveLocal(); }
+  },
+  async updateBooking(id, patch) {
+    const b = this.bookings.find((x) => x.id === id); if (b) Object.assign(b, patch);
+    if (this.mode === "shared") await this.db.collection("bookings").doc(id).update(patch);
+    else this.saveLocal();
+  },
+  async saveConfig(cfg) {
+    if (this.mode === "shared") await this.db.doc("config/main").set(cfg);
+    this.cfg = sanitizeConfig(cfg);
+    if (this.mode !== "shared") this.saveLocal();
+  },
+  resetLocal() { try { localStorage.removeItem("major.cfg"); localStorage.removeItem("major.bookings"); } catch {} this.loadLocal(); }
+};
+
+async function connectShared() {
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const can = await user.can("data.write");
+    const editor = await user.canEdit();
+    if (!(can === true || (can === null && editor))) return;
+    store.db = db; store.mode = "shared"; store.status = "connecting"; store.bookings = []; store.cfg = sanitizeConfig(null);
+    renderAll();
+    const timer = setTimeout(() => { if (store.status === "connecting") { store.status = "slow"; renderFoot(); } }, 10000);
+    db.doc("config/main").onSnapshot((snap) => {
+      store.cfg = sanitizeConfig(snap.exists ? snap.data() : null);
+      onDataChange();
+    }, () => {});
+    db.collection("bookings").onSnapshot((snap) => {
+      store.bookings = snap.docs.map((d) => sanitizeBooking(d.id, d.data())).filter(Boolean);
+      if (!snap.metadata.fromCache) { clearTimeout(timer); store.status = "live"; }
+      onDataChange();
+    }, () => { clearTimeout(timer); store.status = "error"; renderFoot(); });
+  } catch { /* stay local */ }
+}
+
+/* ---------- state ---------- */
+const S = {
+  date: dstr(new Date()), hour: null, dur: 2, night: false,
+  selected: new Set(), step: "select", cur: null, pay: "kaspi",
+  adminDate: dstr(new Date()), tab: "bookings", sideStep: null
+};
+const cfg = () => store.cfg;
+
+function startHours(ds) {
+  const c = cfg(); const out = [];
+  const now = new Date(); const isToday = ds === dstr(now);
+  for (let h = c.openHour; h < c.closeHour; h++) out.push({ h, disabled: isToday && h <= now.getHours() });
+  return out;
+}
+const is24 = () => cfg().openHour === 0 && cfg().closeHour === 24;
+function ensureValidTime() {
+  let hs = startHours(S.date);
+  if (!hs.some((x) => !x.disabled) && S.date === dstr(new Date())) { S.date = dstr(days(2)[1]); hs = startHours(S.date); }
+  const cur = hs.find((x) => x.h === S.hour);
+  if (!cur || cur.disabled) { const f = hs.find((x) => !x.disabled); S.hour = f ? f.h : cfg().openHour; }
+  if (!S.night && !is24() && S.hour + S.dur > cfg().closeHour) S.dur = Math.max(1, cfg().closeHour - S.hour);
+}
+function win() {
+  const c = cfg();
+  if (S.night) { const hours = []; for (let h = c.nightFrom; h < 24 + c.nightTo; h++) hours.push(h); return { start: tsOf(S.date, c.nightFrom), end: tsOf(S.date, 24 + c.nightTo), hours }; }
+  const hours = []; for (let h = S.hour; h < S.hour + S.dur; h++) hours.push(h);
+  return { start: tsOf(S.date, S.hour), end: tsOf(S.date, S.hour + S.dur), hours };
+}
+function isActive(b, now) { return b.status === "paid" || b.status === "block" || (b.status === "hold" && b.holdUntil > now); }
+
+function demoBusy(seat, ds, hours) {
+  if (!cfg().demoBusy) return false;
+  for (const h of hours) {
+    const shift = seat.idx % 3; const block = Math.floor((h + shift) / 3); const bh = (block * 3 - shift + 24) % 24;
+    const p = seat.zone === "ps5" ? (bh >= 18 ? 0.55 : 0.2) : bh >= 22 || bh < 4 ? 0.42 : bh >= 18 ? 0.5 : bh >= 14 ? 0.3 : 0.14;
+    if (h32(seat.id + "|" + ds + "|" + block) < p) return true;
+  }
+  return false;
+}
+function seatState(seat, w, now) {
+  if (cfg().off.includes(seat.id)) return "off";
+  if (S.cur && (S.step === "pay") && S.cur.seats.includes(seat.id)) return "mine";
+  let held = false;
+  for (const b of store.bookings) {
+    if (!b.seats.includes(seat.id) || !isActive(b, now)) continue;
+    if (b.startTs < w.end && b.endTs > w.start) {
+      if (S.cur && b.id === S.cur.id) continue;
+      if (b.status === "hold") held = true; else return "busy";
+    }
+  }
+  if (demoBusy(seat, S.date, w.hours)) return "busy";
+  if (held) return "held";
+  return S.selected.has(seat.id) ? "sel" : "free";
+}
+function isWeekend(zoneKey, ds) {
+  const wd = dparse(ds || S.date).getDay();
+  return wd === 0 || wd === 6 || (wd === 5 && cfg().zones[zoneKey].friWeekend);
+}
+function rate(zoneKey, ds) { const z = cfg().zones[zoneKey]; return isWeekend(zoneKey, ds) ? z.we : z.wd; }
+function pkgKey() { return S.night ? "night" : S.dur === 3 ? "p3" : S.dur === 5 ? "p5" : "h1"; }
+function seatPrice(zoneKey) {
+  const r = rate(zoneKey);
+  if (S.night) return r.night;
+  if (S.dur === 3) return r.p3;
+  if (S.dur === 5) return r.p5;
+  return r.h1 * S.dur;
+}
+function sessionText() {
+  const d = dparse(S.date); const dl = WD[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()];
+  const c = cfg();
+  const tl = S.night ? hh(c.nightFrom) + "–" + hh(c.nightTo) : hh(S.hour) + "–" + hh(S.hour + S.dur);
+  return { dl, tl };
+}
+
+/* ---------- render: picker ---------- */
+function renderPicker() {
+  const ds = days(7).map(dstr);
+  $("dates").innerHTML = ds.map((d, i) => { const l = dayLabel(d, i); return `<button class="chip" data-date="${d}" aria-pressed="${d === S.date}">${l.top}<small>${l.sub}</small></button>`; }).join("");
+  const c = cfg();
+  $("times").innerHTML = startHours(S.date).map((x) => `<button class="chip mono" data-hour="${x.h}" aria-pressed="${!S.night && x.h === S.hour}" ${x.disabled || S.night ? "disabled" : ""}>${hh(x.h)}</button>`).join("");
+  const durs = [[1, ""], [2, ""], [3, "пакет 2+1"], [5, "пакет 3+2"]];
+  $("durs").innerHTML = durs.map(([d, sub]) => {
+    const dis = !is24() && S.hour + d > c.closeHour;
+    return `<button class="chip" data-dur="${d}" aria-pressed="${!S.night && S.dur === d}" ${dis ? "disabled" : ""}>${d} ч${sub ? `<small>${sub}</small>` : ""}</button>`;
+  }).join("") + `<button class="chip" data-night="1" aria-pressed="${S.night}">Ночь<small>${hh(c.nightFrom)}–${hh(c.nightTo)}</small></button>`;
+  const tw = $("times"), selT = tw.querySelector('[aria-pressed="true"]');
+  if (selT && (selT.offsetLeft < tw.scrollLeft || selT.offsetLeft + selT.offsetWidth > tw.scrollLeft + tw.clientWidth)) tw.scrollLeft = Math.max(0, selT.offsetLeft - 48);
+  const s = sessionText();
+  $("sessionLabel").innerHTML = `${esc(s.dl)}<span class="mono">${s.tl}</span>`;
+}
+
+/* ---------- render: hall map ---------- */
+function renderMap() {
+  const c = cfg(); const w = win(); const now = Date.now();
+  const p = [];
+  p.push(`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--busy)"/><rect width="3" height="8" fill="var(--line)"/></pattern></defs>`);
+  p.push(`<rect class="floor" x="10" y="10" width="980" height="620" rx="18"/>`);
+  for (const r of ROOMS) {
+    const z = c.zones[r.zone];
+    p.push(`<rect class="room room-${r.zone}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12"/>`);
+    p.push(`<text class="rname z-${r.zone}" x="${r.x + 18}" y="${r.y + 32}">${esc(z.name.toUpperCase())}</text>`);
+    const rr = rate(r.zone);
+    p.push(`<text class="rprice" x="${r.x + 18}" y="${r.y + 52}">${esc(fmt(rr.h1))}/ч${r.zone === "ps5" ? " за комнату" : ""} · ночь ${esc(fmt(rr.night))}</text>`);
+  }
+  p.push(`<rect class="room room-desk" x="350" y="440" width="230" height="170" rx="12"/>`);
+  p.push(`<text class="rlabel" x="465" y="512" text-anchor="middle">Лаунж-бар</text><text class="rlabel" x="465" y="534" text-anchor="middle">ресепшн</text>`);
+  p.push(`<path class="entry" d="M455 620 l10 -12 l10 12 z"/><text class="entry-t" x="465" y="600" text-anchor="middle">ВХОД</text>`);
+  for (const s of SEATS) {
+    const st = seatState(s, w, now);
+    const z = c.zones[s.zone];
+    const stText = { free: "свободно", sel: "выбрано", busy: "занято", held: "на брони", off: "не работает", mine: "ваша бронь" }[st];
+    const clickable = st === "free" || st === "sel";
+    const cx = s.x + s.w / 2;
+    const mon = s.sofa ? `<rect class="mon" x="${cx - 60}" y="${s.y - 18}" width="120" height="7" rx="3"/>` : `<rect class="mon" x="${s.x + 12}" y="${s.y - 12}" width="${s.w - 24}" height="5" rx="2.5"/>`;
+    p.push(`<g class="seat st-${st} z-${s.zone}" data-seat="${s.id}" ${clickable ? `tabindex="0" role="button" aria-pressed="${st === "sel"}"` : `aria-disabled="true"`} aria-label="${esc(z.name)} ${s.label}, ${stText}">` +
+      `<title>${esc(z.name)} · ${s.label} — ${stText}${clickable ? " · " + esc(fmt(seatPrice(s.zone))) : ""}</title>${mon}` +
+      `<rect class="chair" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.sofa ? 16 : 10}"/>` +
+      `<text class="num" x="${cx}" y="${s.y + s.h / 2 + 5}">${s.label}</text></g>`);
+  }
+  $("hall").innerHTML = p.join("");
+  // drop selections that became unavailable
+  if (S.step === "select") {
+    let changed = false;
+    for (const id of [...S.selected]) { const st = seatState(SEAT_BY_ID[id], w, now); if (st !== "sel") { S.selected.delete(id); changed = true; } }
+    if (changed) { renderMap(); renderSide(true); }
+  }
+}
+function renderZones() {
+  const c = cfg();
+  $("zoneInfo").innerHTML = ZONE_KEYS.map((k) => {
+    const z = c.zones[k]; const r = rate(k); const we = isWeekend(k);
+    return `<div class="zone" style="--zc:var(--z-${k})"><h3>${esc(z.name)}</h3><p>${esc(z.spec)}</p>` +
+      `<div class="dtype">${we ? "выходные" : "будни"}</div>` +
+      PKG_KEYS.map((pk) => `<div class="pr"><span>${PKG_LABEL[pk]}</span><span>${esc(fmt(r[pk]))}</span></div>`).join("") + `</div>`;
+  }).join("");
+}
+/* ---------- render: side ticket ---------- */
+function selectedLines() {
+  const c = cfg();
+  return [...S.selected].map((id) => SEAT_BY_ID[id]).sort((a, b) => a.idx - b.idx).map((s) => ({ s, price: seatPrice(s.zone), zone: c.zones[s.zone] }));
+}
+function renderSide(force) {
+  const side = $("side");
+  if (!force && S.step === "form" && S.sideStep === "form") return; // keep typed values
+  S.sideStep = S.step;
+  const s = sessionText(); const c = cfg();
+  const sess = `<div class="sess"><span>${esc(s.dl)}</span><span class="mono">${s.tl}</span></div>`;
+  if (S.step === "select") {
+    const lines = selectedLines(); const total = lines.reduce((a, l) => a + l.price, 0); const pk = pkgKey();
+    side.innerHTML = `<h2>Твоя бронь</h2>${sess}` +
+      (lines.length ? `<ul class="sel-list">${lines.map((l) => `<li><i class="zdot" style="--zc:var(--z-${l.s.zone})"></i><span>${esc(l.zone.name)} · ${l.s.label}</span><span class="mono">${esc(fmt(l.price))}</span><button class="x" data-act="unsel" data-id="${l.s.id}" aria-label="Убрать место ${l.s.label}">×</button></li>`).join("")}</ul>`
+        : `<p class="empty">Нажми на свободное место на схеме. Можно выбрать несколько мест сразу, для всей компании.</p>`) +
+      `<div class="calc"><span>${pk === "night" ? "Пакет «Ночь», цена за место" : pk === "p3" ? "Пакет «2+1»: 3 часа по цене двух" : pk === "p5" ? "Пакет «3+2»: 5 часов по цене трёх" : S.dur + " ч по часовому тарифу"}</span><span>${dparse(S.date).getDay() % 6 === 0 ? "Тариф выходного дня" : dparse(S.date).getDay() === 5 ? "Пятница: Standart по выходному тарифу" : "Тариф будних дней"}</span></div>` +
+      `<div class="total"><span>Итого</span><strong>${esc(fmt(total))}</strong></div>` +
+      `<button class="btn primary" data-act="toForm" ${lines.length ? "" : "disabled"}>Забронировать</button>` +
+      `<p class="fine">После этого места держатся за тобой ${c.holdMin} мин, пока идёт оплата.</p>`;
+  } else if (S.step === "form") {
+    const lines = selectedLines(); const total = lines.reduce((a, l) => a + l.price, 0);
+    side.innerHTML = `<button class="back" data-act="back">← К схеме</button><h2>Контакты</h2>${sess}` +
+      `<p class="empty" style="margin-bottom:12px">${lines.map((l) => esc(l.zone.name) + " " + l.s.label).join(", ")} · <b style="color:var(--gold)">${esc(fmt(total))}</b></p>` +
+      `<form id="bookForm" novalidate>` +
+      `<label class="field">Имя<input id="fName" autocomplete="name" maxlength="60" placeholder="Как к тебе обращаться"></label>` +
+      `<label class="field">Телефон<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="+7 (7__) ___-__-__"></label>` +
+      `<p class="err" id="fErr"></p>` +
+      `<button class="btn primary" type="submit">Удержать места и оплатить</button></form>` +
+      `<p class="fine">На этот номер придёт код брони.</p>`;
+    const f = $("fName"); if (f && window.matchMedia("(min-width: 961px)").matches) f.focus();
+  } else if (S.step === "pay" && S.cur) {
+    side.innerHTML = `<div class="timer"><span>Места за тобой ещё</span><strong id="cd">--:--</strong></div><div class="tbar"><i id="cdbar"></i></div>` +
+      `<h2>Оплата</h2>${sess}` +
+      `<ul class="sel-list">${S.cur.lines.map((l) => `<li><i class="zdot" style="--zc:var(--z-${SEAT_BY_ID[l.id].zone})"></i><span>${esc(l.name)}</span><span class="mono">${esc(fmt(l.price))}</span><span></span></li>`).join("")}</ul>` +
+      `<div class="total"><span>К оплате</span><strong>${esc(fmt(S.cur.total))}</strong></div>` +
+      `<div class="paym" role="radiogroup" aria-label="Способ оплаты">` +
+      `<label class="pm"><input type="radio" name="pm" value="kaspi" ${S.pay === "kaspi" ? "checked" : ""}><span>Kaspi QR<small>Сканируй QR в приложении Kaspi.kz</small></span></label>` +
+      `<label class="pm"><input type="radio" name="pm" value="card" ${S.pay === "card" ? "checked" : ""}><span>Банковская карта<small>Visa, Mastercard, Apple Pay</small></span></label></div>` +
+      `<button class="btn primary" data-act="pay" id="payBtn">Оплатить ${esc(fmt(S.cur.total))}</button>` +
+      `<button class="btn ghost" data-act="cancelHold">Отменить бронь</button>` +
+      `<p class="fine">Демо: деньги не списываются. В рабочей версии здесь подключается Kaspi Pay или Freedom Pay.</p>`;
+    tick();
+  } else if (S.step === "done" && S.cur) {
+    side.innerHTML = `<div class="okmark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>` +
+      `<h2>Оплачено. Ждём тебя!</h2><p class="empty" style="margin:0">Код брони, покажи его на ресепшене:</p><div class="code">${esc(S.cur.code)}</div>` +
+      `<dl class="kv"><dt>Когда</dt><dd>${esc(S.cur.when)}</dd><dt>Места</dt><dd>${esc(S.cur.lines.map((l) => l.name).join(", "))}</dd><dt>Имя</dt><dd>${esc(S.cur.name)}</dd><dt>Оплачено</dt><dd class="mono">${esc(fmt(S.cur.total))}</dd><dt>Адрес</dt><dd>ул. Толстого, 27, цокольный этаж</dd></dl>` +
+      `<button class="btn primary" data-act="new">Новая бронь</button>`;
+  } else if (S.step === "expired") {
+    side.innerHTML = `<h2>Время брони вышло</h2><p class="empty">Оплата не прошла за ${c.holdMin} мин, поэтому места снова свободны для всех. Выбери их ещё раз, если они ещё не заняты.</p><button class="btn primary" data-act="new">Выбрать места</button>`;
+  }
+  renderMobileBar();
+}
+function renderMobileBar() {
+  const bar = $("mobilebar");
+  const show = !$("client").hidden && S.step === "select" && S.selected.size > 0;
+  bar.hidden = !show;
+  if (show) { const lines = selectedLines(); $("mbCount").textContent = "Выбрано мест: " + lines.length; $("mbTotal").textContent = fmt(lines.reduce((a, l) => a + l.price, 0)); }
+}
+function renderFoot() {
+  const st = store.mode === "shared"
+    ? (store.status === "live" ? `<i class="dot live"></i>Общий режим: брони видны всем, кто открыл эту страницу` : store.status === "error" ? `<i class="dot"></i>Нет связи с хранилищем броней` : store.status === "slow" ? `<i class="dot"></i>Хранилище броней пока не отвечает, данные могут быть неактуальны` : `<i class="dot"></i>Подключаемся к хранилищу броней…`)
+    : `<i class="dot"></i>Демо-режим: брони сохраняются в этом браузере. Занятость мест частично сгенерирована для презентации.`;
+  $("foot").innerHTML = st;
+}
+
+/* ---------- client actions ---------- */
+function toggleSeat(id) {
+  if (S.step !== "select") { toast("Сначала заверши или отмени текущую бронь"); return; }
+  const st = seatState(SEAT_BY_ID[id], win(), Date.now());
+  if (st === "free") S.selected.add(id); else if (st === "sel") S.selected.delete(id); else return;
+  renderMap(); renderSide(true);
+}
+function fmtPhone(v) {
+  let d = v.replace(/\D/g, ""); if (d.startsWith("8")) d = "7" + d.slice(1); if (d && !d.startsWith("7")) d = "7" + d; d = d.slice(0, 11);
+  let out = "+7"; if (d.length > 1) out += " (" + d.slice(1, 4); if (d.length >= 4) out += ")"; if (d.length > 4) out += " " + d.slice(4, 7); if (d.length > 7) out += "-" + d.slice(7, 9); if (d.length > 9) out += "-" + d.slice(9, 11);
+  return { out, digits: d };
+}
+async function createHold(name, phone) {
+  const w = win(); const now = Date.now();
+  for (const id of S.selected) {
+    if (seatState(SEAT_BY_ID[id], w, now) !== "sel") { toast("Место " + SEAT_BY_ID[id].label + " только что заняли"); S.selected.delete(id); S.step = "select"; renderAll(); return; }
+  }
+  const lines = selectedLines(); const c = cfg(); const s = sessionText();
+  const b = {
+    id: uid(), seats: lines.map((l) => l.s.id), date: S.date, status: "hold",
+    startTs: w.start, endTs: w.end, holdUntil: now + c.holdMin * 60e3,
+    name, phone, total: lines.reduce((a, l) => a + l.price, 0),
+    code: "MJ-" + String(1000 + Math.floor(Math.random() * 9000)), label: S.night ? "Ночь" : S.dur + " ч", createdAt: now
+  };
+  try { await store.addBooking(b); }
+  catch (e) { toast("Не удалось сохранить бронь. Попробуй ещё раз"); return; }
+  S.cur = { id: b.id, seats: b.seats, total: b.total, code: b.code, name, holdUntil: b.holdUntil, when: s.dl + ", " + s.tl, lines: lines.map((l) => ({ id: l.s.id, name: l.zone.name + " " + l.s.label, price: l.price })) };
+  S.selected.clear(); S.step = "pay"; renderAll();
+}
+async function payNow() {
+  const btn = $("payBtn"); if (!btn || !S.cur) return;
+  btn.disabled = true; btn.textContent = S.pay === "kaspi" ? "Ждём подтверждение Kaspi…" : "Проводим платёж…";
+  await new Promise((r) => setTimeout(r, 1300));
+  if (S.step !== "pay") return;
+  try { await store.updateBooking(S.cur.id, { status: "paid" }); }
+  catch { toast("Платёж не сохранился. Попробуй ещё раз"); btn.disabled = false; btn.textContent = "Оплатить " + fmt(S.cur.total); return; }
+  S.step = "done"; renderAll();
+}
+async function cancelHold(expired) {
+  if (!S.cur) return;
+  const id = S.cur.id; const seats = S.cur.seats;
+  S.step = expired ? "expired" : "select";
+  if (!expired) seats.forEach((x) => S.selected.add(x));
+  try { await store.updateBooking(id, { status: expired ? "expired" : "cancelled" }); } catch {}
+  if (!expired) S.cur = null;
+  renderAll();
+}
+function tick() {
+  if (S.step !== "pay" || !S.cur) return;
+  const left = Math.max(0, S.cur.holdUntil - Date.now());
+  const cd = $("cd"), bar = $("cdbar");
+  if (cd) cd.textContent = pad(Math.floor(left / 60000)) + ":" + pad(Math.floor(left / 1000) % 60);
+  if (bar) bar.style.width = (left / (cfg().holdMin * 60e3) * 100) + "%";
+  if (left <= 0) cancelHold(true);
+}
+
+/* ---------- admin ---------- */
+let adminUnlocked = false;
+try { adminUnlocked = sessionStorage.getItem("major.admin") === "1"; } catch {}
+function statusPill(b, now) {
+  if (b.status === "paid") return `<span class="pill paid">оплачено</span>`;
+  if (b.status === "block") return `<span class="pill block">закрыто</span>`;
+  if (b.status === "hold" && b.holdUntil > now) return `<span class="pill hold">ждёт оплату</span>`;
+  if (b.status === "cancelled") return `<span class="pill dead">отменено</span>`;
+  return `<span class="pill dead">истекло</span>`;
+}
+function renderAdmin() {
+  $("gate").hidden = adminUnlocked; $("adminPanel").hidden = !adminUnlocked;
+  if (!adminUnlocked) return;
+  const c = cfg(); const now = Date.now();
+  // stats for admin date
+  const dayStart = tsOf(S.adminDate, 0), dayEnd = tsOf(S.adminDate, 24);
+  const dayB = store.bookings.filter((b) => b.startTs < dayEnd && b.endTs > dayStart);
+  const paid = dayB.filter((b) => b.status === "paid");
+  const holds = dayB.filter((b) => b.status === "hold" && b.holdUntil > now);
+  const openH = c.closeHour - c.openHour; const cap = (SEATS.length - c.off.length) * openH;
+  let used = 0;
+  for (const b of dayB.filter((x) => x.status === "paid" || x.status === "block")) {
+    const s = Math.max(b.startTs, tsOf(S.adminDate, c.openHour)), e = Math.min(b.endTs, tsOf(S.adminDate, c.closeHour));
+    if (e > s) used += (e - s) / 3600e3 * b.seats.length;
+  }
+  const dl = dayLabel(S.adminDate, days(7).map(dstr).indexOf(S.adminDate));
+  $("stats").innerHTML =
+    `<div class="card stat"><span>Выручка · ${esc(dl.sub)}</span><strong class="mono">${esc(fmt(paid.reduce((a, b) => a + b.total, 0)))}</strong></div>` +
+    `<div class="card stat"><span>Оплаченных броней</span><strong>${paid.length}</strong></div>` +
+    `<div class="card stat"><span>Ждут оплату</span><strong>${holds.length}</strong></div>` +
+    `<div class="card stat"><span>Загрузка по броням</span><strong>${cap ? Math.round(used / cap * 100) : 0}%</strong></div>`;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === S.tab)));
+  document.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== S.tab; });
+
+  if (S.tab === "bookings") {
+    $("adminDates").innerHTML = days(7).map(dstr).map((d, i) => { const l = dayLabel(d, i); return `<button class="chip" data-adate="${d}" aria-pressed="${d === S.adminDate}">${l.top}<small>${l.sub}</small></button>`; }).join("");
+    const rows = dayB.slice().sort((a, b) => a.startTs - b.startTs);
+    $("bkRows").innerHTML = rows.length ? rows.map((b) => {
+      const st = new Date(b.startTs), en = new Date(b.endTs);
+      const seats = b.seats.map((id) => SEAT_BY_ID[id].label).join(", ");
+      const live = isActive(b, now);
+      const acts = [];
+      if (b.status === "hold" && live) acts.push(`<button class="mini" data-bk="paid" data-id="${esc(b.id)}">Оплачено на месте</button>`);
+      if (live) acts.push(`<button class="mini danger" data-bk="cancelled" data-id="${esc(b.id)}">${b.status === "block" ? "Открыть" : "Отменить"}</button>`);
+      return `<tr><td class="num">${pad(st.getHours())}:${pad(st.getMinutes())}–${pad(en.getHours())}:${pad(en.getMinutes())}</td><td>${esc(seats)}</td><td>${esc(b.name || "—")}${b.code && b.status !== "block" ? `<br><small class="mono" style="color:var(--muted)">${esc(b.code)}</small>` : ""}</td><td class="num">${esc(b.phone || "—")}</td><td class="num">${b.total ? esc(fmt(b.total)) : "—"}</td><td>${statusPill(b, now)}</td><td><div class="acts">${acts.join("")}</div></td></tr>`;
+    }).join("") : `<tr><td colspan="7" style="color:var(--muted)">На этот день броней пока нет. Забронируй место на вкладке «Бронирование», и оно появится здесь.</td></tr>`;
+    const bz = $("bZone"); if (!bz.options.length || bz.dataset.v !== JSON.stringify(c.zones)) {
+      bz.innerHTML = `<option value="all">Весь клуб</option>` + ZONE_KEYS.map((k) => `<option value="${k}">${esc(c.zones[k].name)}</option>`).join(""); bz.dataset.v = JSON.stringify(c.zones);
+    }
+    const bs = $("bStart"); const keepS = bs.value; bs.innerHTML = []; let o = ""; for (let h = 0; h < 24; h++) o += `<option value="${h}">${hh(h)}</option>`; bs.innerHTML = o; bs.value = keepS || String(c.openHour);
+    const bd = $("bDur"); const keepD = bd.value; o = ""; for (const d of [1, 2, 3, 4, 6, 8, 12, 24]) o += `<option value="${d}">${d}</option>`; bd.innerHTML = o; bd.value = keepD || "4";
+  }
+  if (S.tab === "prices" && !$("adminPanel").querySelector("[data-pane=prices]").contains(document.activeElement)) {
+    $("zoneEdit").innerHTML = ZONE_KEYS.map((k) => { const z = c.zones[k]; return `<div class="zone" style="--zc:var(--z-${k})"><h3>${esc(z.name)}</h3>` +
+      `<label class="field">Название<input data-z="${k}" data-f="name" value="${esc(z.name)}" maxlength="40"></label>` +
+      `<label class="field">Описание<input data-z="${k}" data-f="spec" value="${esc(z.spec)}" maxlength="120"></label>` +
+      `<div class="tblwrap"><table class="ptbl"><thead><tr><th></th><th>Будни</th><th>Выходные</th></tr></thead><tbody>` +
+      PKG_KEYS.map((pk) => `<tr><td>${PKG_LABEL[pk]}</td>` + ["wd", "we"].map((t) => `<td><input class="inp mono" type="number" min="0" step="50" aria-label="${esc(z.name)} ${PKG_LABEL[pk]} ${t === "wd" ? "будни" : "выходные"}" data-z="${k}" data-t="${t}" data-f="${pk}" value="${z[t][pk]}"></td>`).join("") + `</tr>`).join("") +
+      `</tbody></table></div><label class="chk" style="margin-top:8px"><input type="checkbox" data-z="${k}" data-f="friWeekend" ${z.friWeekend ? "checked" : ""}> Пятница по выходному тарифу</label></div>`; }).join("");
+  }
+  if (S.tab === "seats") {
+    $("seatToggles").innerHTML = SEATS.map((s) => { const on = !c.off.includes(s.id); return `<button class="stoggle" style="--zc:var(--z-${s.zone})" data-toggle="${s.id}" aria-pressed="${on}">${esc(c.zones[s.zone].name)} ${s.label}<small>${on ? "в работе" : "ремонт"}</small></button>`; }).join("");
+  }
+  if (S.tab === "settings" && !$("adminPanel").querySelector("[data-pane=settings]").contains(document.activeElement)) {
+    $("sOpen").value = c.openHour; $("sClose").value = c.closeHour; $("sNightFrom").value = c.nightFrom; $("sNightTo").value = c.nightTo; $("sHold").value = c.holdMin; $("sDemo").checked = c.demoBusy;
+  }
+}
+async function saveCfg(next, okMsg) {
+  try { await store.saveConfig(next); toast(okMsg); renderAll(); }
+  catch { toast("Не сохранилось: менять настройки может только редактор страницы"); }
+}
+
+/* ---------- routing & wiring ---------- */
+function route() {
+  const admin = location.hash === "#admin";
+  $("client").hidden = admin; $("admin").hidden = !admin;
+  if (admin) { $("navAdmin").setAttribute("aria-current", "page"); $("navClient").removeAttribute("aria-current"); }
+  else { $("navClient").setAttribute("aria-current", "page"); $("navAdmin").removeAttribute("aria-current"); }
+  renderAll();
+}
+function renderAll() {
+  ensureValidTime();
+  renderFoot();
+  if (!$("client").hidden) { renderPicker(); renderMap(); renderZones(); renderSide(true); }
+  else { renderAdmin(); renderMobileBar(); }
+}
+function onDataChange() {
+  ensureValidTime(); renderFoot();
+  if (!$("client").hidden) { renderPicker(); renderMap(); renderZones(); renderSide(false); }
+  else renderAdmin();
+}
+
+$("dates").addEventListener("click", (e) => { const b = e.target.closest("[data-date]"); if (!b) return; S.date = b.dataset.date; renderAll(); });
+$("times").addEventListener("click", (e) => { const b = e.target.closest("[data-hour]"); if (!b || b.disabled) return; S.hour = +b.dataset.hour; S.night = false; renderAll(); });
+$("durs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.night) S.night = !S.night; else { S.dur = +b.dataset.dur; S.night = false; }
+  renderAll();
+});
+$("hall").addEventListener("click", (e) => { const g = e.target.closest("[data-seat]"); if (g) toggleSeat(g.dataset.seat); });
+$("hall").addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target.closest("[data-seat]"); if (g) { e.preventDefault(); toggleSeat(g.dataset.seat); const n = $("hall").querySelector(`[data-seat="${g.dataset.seat}"]`); if (n && n.tabIndex === 0) n.focus(); } });
+$("side").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "unsel") { S.selected.delete(b.dataset.id); renderMap(); renderSide(true); }
+  else if (a === "toForm") { S.step = "form"; renderSide(true); }
+  else if (a === "back") { S.step = "select"; renderSide(true); }
+  else if (a === "pay") payNow();
+  else if (a === "cancelHold") cancelHold(false);
+  else if (a === "new") { S.cur = null; S.step = "select"; renderAll(); }
+});
+$("side").addEventListener("change", (e) => { if (e.target.name === "pm") S.pay = e.target.value; });
+$("side").addEventListener("input", (e) => { if (e.target.id === "fPhone") e.target.value = fmtPhone(e.target.value).out; });
+$("side").addEventListener("submit", (e) => {
+  if (e.target.id !== "bookForm") return; e.preventDefault();
+  const name = $("fName").value.trim(); const ph = fmtPhone($("fPhone").value);
+  if (name.length < 2) { $("fErr").textContent = "Напиши имя, чтобы администратор знал, кого ждать"; $("fName").focus(); return; }
+  if (ph.digits.length !== 11) { $("fErr").textContent = "Номер нужен полностью: +7 и ещё 10 цифр"; $("fPhone").focus(); return; }
+  createHold(name, ph.out);
+});
+$("mbGo").addEventListener("click", () => { S.step = "form"; renderSide(true); $("side").scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+$("gateForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if ($("pin").value === "1234") { adminUnlocked = true; try { sessionStorage.setItem("major.admin", "1"); } catch {} $("gateErr").textContent = ""; renderAdmin(); }
+  else $("gateErr").textContent = "Неверный PIN. В демо это 1234";
+});
+document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (!t) return; S.tab = t.dataset.tab; renderAdmin(); });
+$("adminDates").addEventListener("click", (e) => { const b = e.target.closest("[data-adate]"); if (!b) return; S.adminDate = b.dataset.adate; renderAdmin(); });
+$("bkRows").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-bk]"); if (!b) return;
+  try { await store.updateBooking(b.dataset.id, { status: b.dataset.bk }); toast(b.dataset.bk === "paid" ? "Отмечено как оплачено" : "Места освобождены"); }
+  catch { toast("Не удалось изменить бронь"); }
+  renderAdmin();
+});
+$("blockForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const z = $("bZone").value; const start = +$("bStart").value; const dur = +$("bDur").value;
+  const seats = SEATS.filter((s) => z === "all" || s.zone === z).map((s) => s.id);
+  const b = { id: uid(), seats, date: S.adminDate, status: "block", startTs: tsOf(S.adminDate, start), endTs: tsOf(S.adminDate, start + dur), holdUntil: 0, name: $("bNote").value.trim().slice(0, 60) || "Закрыто администратором", phone: "", total: 0, code: "", label: dur + " ч", createdAt: Date.now() };
+  try { await store.addBooking(b); toast("Места закрыты: " + hh(start) + "–" + hh(start + dur)); $("bNote").value = ""; }
+  catch { toast("Не удалось закрыть места"); }
+  renderAdmin();
+});
+$("savePrices").addEventListener("click", () => {
+  const next = JSON.parse(JSON.stringify(cfg()));
+  document.querySelectorAll("#zoneEdit [data-z]").forEach((inp) => {
+    const z = inp.dataset.z, f = inp.dataset.f, t = inp.dataset.t;
+    if (f === "friWeekend") next.zones[z].friWeekend = inp.checked;
+    else if (t) next.zones[z][t][f] = Math.max(0, num(inp.value, next.zones[z][t][f]));
+    else next.zones[z][f] = inp.value.trim() || next.zones[z][f];
+  });
+  document.activeElement && document.activeElement.blur();
+  saveCfg(next, "Тарифы сохранены, клиенты уже видят новые цены");
+});
+$("seatToggles").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-toggle]"); if (!b) return;
+  const next = JSON.parse(JSON.stringify(cfg())); const id = b.dataset.toggle;
+  next.off = next.off.includes(id) ? next.off.filter((x) => x !== id) : next.off.concat(id);
+  saveCfg(next, next.off.includes(id) ? "Место " + SEAT_BY_ID[id].label + " выведено из работы" : "Место " + SEAT_BY_ID[id].label + " снова в работе");
+});
+$("saveSettings").addEventListener("click", () => {
+  const next = JSON.parse(JSON.stringify(cfg()));
+  next.openHour = num($("sOpen").value, next.openHour); next.closeHour = num($("sClose").value, next.closeHour);
+  next.nightFrom = num($("sNightFrom").value, next.nightFrom); next.nightTo = num($("sNightTo").value, next.nightTo);
+  next.holdMin = num($("sHold").value, next.holdMin); next.demoBusy = $("sDemo").checked;
+  document.activeElement && document.activeElement.blur();
+  saveCfg(next, "Настройки сохранены");
+});
+let resetArmed = false;
+$("resetDemo").addEventListener("click", (e) => {
+  if (store.mode === "shared") { toast("В общем режиме данные общие, сброс отключён"); return; }
+  if (!resetArmed) { resetArmed = true; e.target.textContent = "Нажми ещё раз, чтобы удалить все брони"; setTimeout(() => { resetArmed = false; e.target.textContent = "Сбросить демо-данные"; }, 4000); return; }
+  resetArmed = false; e.target.textContent = "Сбросить демо-данные";
+  store.resetLocal(); S.cur = null; S.step = "select"; S.selected.clear(); toast("Демо-данные сброшены"); renderAll();
+});
+
+window.addEventListener("hashchange", route);
+window.addEventListener("storage", (e) => { if (store.mode === "local" && (e.key === "major.cfg" || e.key === "major.bookings")) { store.loadLocal(); onDataChange(); } });
+setInterval(tick, 1000);
+setInterval(() => { if (!$("client").hidden && S.step !== "form") renderMap(); else if ($("client").hidden) renderAdmin(); }, 20000);
+
+store.loadLocal();
+route();
+connectShared();
+})();
+</script>
