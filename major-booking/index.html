@@ -29,7 +29,7 @@
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--text); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -82,7 +82,7 @@ button { cursor: pointer; }
 .sw.held { border-style: dashed; border-color: var(--gold); background: transparent; }
 .sw.off { border-style: dotted; opacity: .5; }
 .mapscroll { overflow-x: auto; border-radius: 10px; }
-#hall { display: block; width: 100%; min-width: 640px; height: auto; }
+#hall { display: block; width: 100%; min-width: 880px; height: auto; border-radius: 10px; background: #000; }
 
 /* svg */
 .floor { fill: var(--bg); stroke: var(--line); stroke-width: 2; }
@@ -99,26 +99,38 @@ button { cursor: pointer; }
 .entry { fill: var(--gold); }
 .entry-t { font-family: var(--f-body); font-size: 12px; font-weight: 700; fill: var(--gold); letter-spacing: .12em; }
 
-.seat .chair { fill: var(--surface-2); stroke-width: 2; transition: fill .15s; }
-.seat .mon { fill: var(--line); }
-.seat .num { font-family: var(--f-mono); font-size: 15px; font-weight: 600; fill: var(--text); text-anchor: middle; pointer-events: none; }
+.dim { fill: #05060c; opacity: .18; pointer-events: none; }
+.plabel rect { fill: rgba(8, 9, 16, .82); stroke-width: 1.5; }
+.plabel text { font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: .06em; }
+.plabel.plain rect { stroke: rgba(255,255,255,.25); } .plabel.plain text { fill: #e9e6dc; font-family: var(--f-body); font-size: 15px; letter-spacing: .02em; }
+.plabel.gold rect { stroke: var(--gold); } .plabel.gold text { fill: var(--gold); }
+.plabel.z-standard rect { stroke: var(--z-standard); } .plabel.z-standard text { fill: var(--z-standard); }
+.plabel.z-comfort rect { stroke: var(--z-comfort); } .plabel.z-comfort text { fill: var(--z-comfort); }
+.plabel.z-vip rect { stroke: var(--z-vip); } .plabel.z-vip text { fill: var(--z-vip); }
+.plabel.z-ps5 rect { stroke: var(--z-ps5); } .plabel.z-ps5 text { fill: var(--z-ps5); }
+.plabel { pointer-events: none; }
+.seat .chair { fill: rgba(10, 11, 20, .80); stroke-width: 3; transition: fill .15s, stroke-width .15s; }
+.seat .num { font-family: var(--f-mono); font-size: 14px; font-weight: 600; fill: #fff; text-anchor: middle; pointer-events: none; }
+.seat.isroom .num { font-family: var(--f-display); font-size: 20px; }
+.seat.isroom .chair { fill: rgba(10, 11, 20, .35); }
 .seat.z-standard .chair { stroke: var(--z-standard); } .seat.z-vip .chair { stroke: var(--z-vip); }
 .seat.z-comfort .chair { stroke: var(--z-comfort); } .seat.z-ps5 .chair { stroke: var(--z-ps5); }
 .seat.st-free, .seat.st-sel { cursor: pointer; }
-.seat.st-free:hover .chair { fill: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); }
-.seat.st-free.z-standard .mon { fill: var(--z-standard); } .seat.st-free.z-vip .mon { fill: var(--z-vip); }
-.seat.st-free.z-comfort .mon { fill: var(--z-comfort); } .seat.st-free.z-ps5 .mon { fill: var(--z-ps5); }
-.seat.st-sel .chair, .seat.st-mine .chair { fill: var(--gold); stroke: var(--gold); }
+.seat.st-free:hover .chair { fill: rgba(233, 180, 76, .45); stroke-width: 4.5; }
+.seat.st-sel .chair, .seat.st-mine .chair { fill: var(--gold); stroke: #fff; stroke-width: 3; }
+.seat.isroom.st-sel .chair, .seat.isroom.st-mine .chair { fill: rgba(233, 180, 76, .55); stroke: var(--gold); }
 .seat.st-sel .num, .seat.st-mine .num { fill: var(--gold-ink); }
-.seat.st-sel .mon, .seat.st-mine .mon { fill: var(--gold); }
-.seat.st-busy .chair { fill: url(#hatch); stroke: var(--line); }
-.seat.st-busy .num { fill: var(--muted); }
-.seat.st-held .chair { fill: var(--surface); stroke: var(--gold); stroke-dasharray: 5 4; }
+.seat.isroom.st-sel .num { fill: #fff; }
+.seat.st-busy .chair { fill: url(#hatch); stroke: #4a4e63; }
+.seat.st-busy .num { fill: #9a9cb0; }
+.seat.st-held .chair { fill: rgba(10, 11, 20, .85); stroke: var(--gold); stroke-dasharray: 6 4; }
 .seat.st-held .num { fill: var(--gold); }
-.seat.st-off .chair { fill: none; stroke: var(--muted); stroke-dasharray: 2 4; opacity: .5; }
-.seat.st-off .num { fill: var(--muted); opacity: .5; }
+.seat.st-off .chair { fill: rgba(10, 11, 20, .6); stroke: #9a9cb0; stroke-dasharray: 2 4; }
+.seat.st-off .num { fill: #9a9cb0; opacity: .6; }
 .seat:focus { outline: none; }
-.seat:focus-visible .chair { stroke: var(--text); stroke-width: 3.5; }
+.seat:focus-visible .chair { stroke: #fff; stroke-width: 5; }
+.swipe { display: none; color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+@media (max-width: 960px) { .swipe { display: block; } }
 
 .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
 .zone { background: var(--surface-2); border-radius: 10px; padding: 12px; border-top: 3px solid var(--zc); min-width: 0; }
@@ -228,7 +240,29 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
 #toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 50; max-width: calc(100% - 32px); }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* intro: white line art on black */
+.intro { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .7s ease, visibility .7s; cursor: pointer; }
+.intro.out { opacity: 0; visibility: hidden; }
+.intro svg { width: min(94vw, 1100px); height: auto; max-height: 88vh; }
+.intro .ln { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s cubic-bezier(.6,.1,.3,1) forwards; animation-delay: var(--d, 0s); }
+.intro .art { animation: dimart .6s ease forwards; animation-delay: 2.75s; }
+.intro .key-fill { fill: #fff; opacity: 0; animation: lit .25s ease-out forwards; animation-delay: var(--d); }
+.intro .key-txt { font: 700 15px var(--f-mono); fill: #000; text-anchor: middle; opacity: 0; animation: lit .25s ease-out forwards; animation-delay: var(--d); }
+.intro .glow { fill: url(#lampglow); opacity: 0; animation: lit .5s ease-out forwards; animation-delay: var(--d); }
+.intro .logo-t { font: 800 104px var(--f-display); letter-spacing: 10px; fill: transparent; stroke: #fff; stroke-width: 2; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: logodraw 1s ease forwards 2.85s, logofill .5s ease forwards 3.55s; }
+.intro .logo-s { font: 600 22px var(--f-body); letter-spacing: 12px; fill: #fff; opacity: 0; animation: lit .6s ease forwards 3.6s; }
+.intro .logo-line { stroke: var(--gold); stroke-width: 3; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s ease forwards 3.5s; }
+.intro-skip { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; opacity: .75; }
+.intro-skip:hover { opacity: 1; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes lit { to { opacity: 1; } }
+@keyframes dimart { to { opacity: .16; } }
+@keyframes logodraw { to { stroke-dashoffset: 0; } }
+@keyframes logofill { to { fill: #fff; } }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 </style>
+
+<div class="intro" id="intro" hidden><svg id="introArt" viewBox="0 0 900 500" aria-hidden="true"></svg><button class="intro-skip" id="introSkip">Пропустить</button></div>
 
 <div class="wrap">
   <header class="top">
@@ -264,7 +298,8 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
             <span><i class="sw off"></i>не работает</span>
           </div>
         </div>
-        <div class="mapscroll"><svg id="hall" viewBox="0 0 1000 640" role="group" aria-label="Схема зала Major"></svg></div>
+        <div class="mapscroll"><svg id="hall" viewBox="0 0 1595 797" role="group" aria-label="Схема зала Major"></svg></div>
+        <p class="swipe">Схему можно листать вбок →</p>
         <div class="zones" id="zoneInfo"></div>
       </section>
       <aside class="card side" id="side" aria-live="polite"></aside>
@@ -387,24 +422,28 @@ const ZONE_KEYS = ["standard", "comfort", "vip", "ps5"];
 const PKG_KEYS = ["h1", "p3", "p5", "night"];
 const PKG_LABEL = { h1: "1 час", p3: "2+1 (3 ч)", p5: "3+2 (5 ч)", night: "Ночь" };
 
-/* Hall layout is illustrative: the real seat plan comes from the club. */
-const ROOMS = [
-  { zone: "standard", x: 30,  y: 30,  w: 550, h: 390 },
-  { zone: "comfort",  x: 600, y: 30,  w: 370, h: 280 },
-  { zone: "vip",      x: 600, y: 330, w: 370, h: 280 },
-  { zone: "ps5",      x: 30,  y: 440, w: 300, h: 170 }
+/* Seats sit on the club's own floor plan (plan.jpg, 1595×797). Coordinates are in image pixels. */
+const PLAN = { w: 1595, h: 797 };
+const LABELS = [
+  { zone: "standard", x: 680, y: 305 },
+  { zone: "comfort",  x: 343, y: 468 },
+  { zone: "vip",      x: 548, y: 577 },
+  { zone: "vip",      x: 150, y: 398, suffix: " · лаунж" },
+  { zone: "ps5",      x: 355, y: 288 },
+  { text: "Лаунж-бар", x: 1240, y: 262 },
+  { text: "Бар",       x: 1010, y: 215 },
+  { text: "Ресепшн",   x: 1395, y: 560 },
+  { text: "WC",        x: 600,  y: 598 },
+  { text: "Вход",      x: 1548, y: 610, gold: true }
 ];
 const SEATS = [];
-for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-  const n = r * 4 + c + 1;
-  SEATS.push({ id: "S" + String(n).padStart(2, "0"), zone: "standard", label: String(n).padStart(2, "0"), x: 70 + c * 125, y: 125 + r * 100, w: 76, h: 52 });
-}
-for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
-  const n = r * 3 + c + 1;
-  SEATS.push({ id: "C0" + n, zone: "comfort", label: "C" + n, x: 630 + c * 110, y: 125 + r * 100, w: 86, h: 56 });
-}
-for (let c = 0; c < 5; c++) SEATS.push({ id: "V0" + (c + 1), zone: "vip", label: "V" + (c + 1), x: 622 + c * 68, y: 445, w: 58, h: 54 });
-SEATS.push({ id: "P01", zone: "ps5", label: "PS5", x: 60, y: 530, w: 240, h: 60, sofa: true });
+[[552,150],[552,210],[552,268],[615,60],[615,115],[615,220],[720,60],[720,117],[720,220],[780,65],[780,118],[780,170],[780,225],[780,278]]
+  .forEach(([x, y], i) => SEATS.push({ id: "S" + String(i + 1).padStart(2, "0"), zone: "standard", label: String(i + 1), x, y }));
+[[315,515],[315,565],[315,615],[315,662],[315,710],[372,565],[372,615],[372,662],[372,710]]
+  .forEach(([x, y], i) => SEATS.push({ id: "C0" + (i + 1), zone: "comfort", label: "C" + (i + 1), x, y }));
+[[522,627],[522,672],[522,717],[572,672],[572,717],[90,160],[90,207],[90,252],[90,300],[90,347]]
+  .forEach(([x, y], i) => SEATS.push({ id: "V" + String(i + 1).padStart(2, "0"), zone: "vip", label: "V" + (i + 1), x, y }));
+SEATS.push({ id: "P01", zone: "ps5", label: "PS5", x: 355, y: 190, room: { x: 292, y: 128, w: 126, h: 124 } });
 const SEAT_BY_ID = Object.fromEntries(SEATS.map((s, i) => [s.id, Object.assign(s, { idx: i })]));
 
 /* ---------- helpers ---------- */
@@ -609,29 +648,25 @@ function renderPicker() {
 function renderMap() {
   const c = cfg(); const w = win(); const now = Date.now();
   const p = [];
-  p.push(`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--busy)"/><rect width="3" height="8" fill="var(--line)"/></pattern></defs>`);
-  p.push(`<rect class="floor" x="10" y="10" width="980" height="620" rx="18"/>`);
-  for (const r of ROOMS) {
-    const z = c.zones[r.zone];
-    p.push(`<rect class="room room-${r.zone}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12"/>`);
-    p.push(`<text class="rname z-${r.zone}" x="${r.x + 18}" y="${r.y + 32}">${esc(z.name.toUpperCase())}</text>`);
-    const rr = rate(r.zone);
-    p.push(`<text class="rprice" x="${r.x + 18}" y="${r.y + 52}">${esc(fmt(rr.h1))}/ч${r.zone === "ps5" ? " за комнату" : ""} · ночь ${esc(fmt(rr.night))}</text>`);
+  p.push(`<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#2a2d3d"/><rect width="2.5" height="7" fill="#4a4e63"/></pattern></defs>`);
+  p.push(`<image href="plan.jpg" x="0" y="0" width="${PLAN.w}" height="${PLAN.h}"/>`);
+  p.push(`<rect x="0" y="0" width="${PLAN.w}" height="${PLAN.h}" class="dim"/>`);
+  for (const l of LABELS) {
+    const t = l.zone ? c.zones[l.zone].name + (l.suffix || "") : l.text;
+    const tw = Math.round(t.length * 9.2 + 22);
+    p.push(`<g class="plabel ${l.zone ? "z-" + l.zone : l.gold ? "gold" : "plain"}" transform="translate(${l.x} ${l.y})"><rect x="${-tw / 2}" y="-14" width="${tw}" height="28" rx="14"/><text y="5" text-anchor="middle">${esc(t)}</text></g>`);
   }
-  p.push(`<rect class="room room-desk" x="350" y="440" width="230" height="170" rx="12"/>`);
-  p.push(`<text class="rlabel" x="465" y="512" text-anchor="middle">Лаунж-бар</text><text class="rlabel" x="465" y="534" text-anchor="middle">ресепшн</text>`);
-  p.push(`<path class="entry" d="M455 620 l10 -12 l10 12 z"/><text class="entry-t" x="465" y="600" text-anchor="middle">ВХОД</text>`);
   for (const s of SEATS) {
     const st = seatState(s, w, now);
     const z = c.zones[s.zone];
     const stText = { free: "свободно", sel: "выбрано", busy: "занято", held: "на брони", off: "не работает", mine: "ваша бронь" }[st];
     const clickable = st === "free" || st === "sel";
-    const cx = s.x + s.w / 2;
-    const mon = s.sofa ? `<rect class="mon" x="${cx - 60}" y="${s.y - 18}" width="120" height="7" rx="3"/>` : `<rect class="mon" x="${s.x + 12}" y="${s.y - 12}" width="${s.w - 24}" height="5" rx="2.5"/>`;
-    p.push(`<g class="seat st-${st} z-${s.zone}" data-seat="${s.id}" ${clickable ? `tabindex="0" role="button" aria-pressed="${st === "sel"}"` : `aria-disabled="true"`} aria-label="${esc(z.name)} ${s.label}, ${stText}">` +
-      `<title>${esc(z.name)} · ${s.label} — ${stText}${clickable ? " · " + esc(fmt(seatPrice(s.zone))) : ""}</title>${mon}` +
-      `<rect class="chair" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.sofa ? 16 : 10}"/>` +
-      `<text class="num" x="${cx}" y="${s.y + s.h / 2 + 5}">${s.label}</text></g>`);
+    const shape = s.room
+      ? `<rect class="chair" x="${s.room.x}" y="${s.room.y}" width="${s.room.w}" height="${s.room.h}" rx="22"/>`
+      : `<circle class="chair" cx="${s.x}" cy="${s.y}" r="19"/>`;
+    p.push(`<g class="seat st-${st} z-${s.zone}${s.room ? " isroom" : ""}" data-seat="${s.id}" ${clickable ? `tabindex="0" role="button" aria-pressed="${st === "sel"}"` : `aria-disabled="true"`} aria-label="${esc(z.name)} ${s.label}, ${stText}">` +
+      `<title>${esc(z.name)} · ${s.label} — ${stText}${clickable ? " · " + esc(fmt(seatPrice(s.zone))) : ""}</title>${shape}` +
+      `<text class="num" x="${s.x}" y="${s.y + 5}">${s.label}</text></g>`);
   }
   $("hall").innerHTML = p.join("");
   // drop selections that became unavailable
@@ -954,7 +989,55 @@ window.addEventListener("storage", (e) => { if (store.mode === "local" && (e.key
 setInterval(tick, 1000);
 setInterval(() => { if (!$("client").hidden && S.step !== "form") renderMap(); else if ($("client").hidden) renderAdmin(); }, 20000);
 
+/* ---------- intro animation ---------- */
+function rp(x, y, w, h, r) { return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`; }
+function runIntro() {
+  const box = $("intro");
+  let reduce = false; try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch {}
+  if (reduce || location.hash === "#admin") return;
+  const L = (d, delay) => `<path class="ln" pathLength="1" style="--d:${delay}s" d="${d}"/>`;
+  const a = [];
+  a.push(L("M30 440H870", 0));
+  // monitor + keyboard
+  a.push(L(rp(150, 80, 250, 150, 10), 0.1), L(rp(164, 94, 222, 122, 4), 0.35), L("M275 230V250M240 250H310", 0.3));
+  a.push(L("M184 120H260M184 140H330M184 160H300M184 180H240", 0.6));
+  a.push(L(rp(70, 255, 400, 150, 14), 0.2));
+  const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]; const x0 = [86, 98, 116];
+  const lit = { M: 1.7, A: 1.9, J: 2.1, O: 2.3, R: 2.5 };
+  const fills = [];
+  rows.forEach((row, r) => [...row].forEach((ch, i) => {
+    const x = x0[r] + i * 37, y = 268 + r * 35;
+    a.push(L(rp(x, y, 32, 28, 4), 0.3 + (r * 10 + i) * 0.018));
+    if (lit[ch]) fills.push(`<path class="key-fill" style="--d:${lit[ch]}s" d="${rp(x, y, 32, 28, 4)}"/><text class="key-txt" style="--d:${lit[ch]}s" x="${x + 16}" y="${y + 19}">${ch}</text>`);
+  }));
+  a.push(L(rp(170, 373, 200, 22, 4), 0.9));
+  // bar counter, stools, glasses, lamps
+  a.push(L("M515 300H875M515 312H875", 0.25), L("M530 312V430M860 312V430", 0.5), L("M610 322V420M695 322V420M780 322V420", 0.7));
+  [600, 695, 790].forEach((x, i) => {
+    a.push(L(rp(x - 26, 348, 52, 9, 4), 0.6 + i * 0.1), L(`M${x} 357V432M${x - 15} 398H${x + 15}M${x - 22} 434H${x + 22}`, 0.75 + i * 0.1));
+    a.push(L(`M${x} 0V138`, 0.15 + i * 0.08), L(`M${x - 22} 164L${x - 9} 138H${x + 9}L${x + 22} 164Z`, 0.45 + i * 0.08));
+  });
+  a.push(L("M582 258H618L600 280ZM600 280V298M590 298H610", 1.0));
+  a.push(L(rp(688, 256, 22, 43, 3) + "M703 256L716 236", 1.1));
+  a.push(L("M780 299V264Q780 254 786 250V232H794V250Q800 254 800 264V299Z", 1.2));
+  const glows = [600, 695, 790].map((x, i) => `<ellipse class="glow" style="--d:${1.4 + i * 0.12}s" cx="${x}" cy="200" rx="60" ry="46"/>`).join("");
+  $("introArt").innerHTML =
+    `<defs><radialGradient id="lampglow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>` +
+    `<g class="art">${glows}${a.join("")}${fills.join("")}</g>` +
+    `<text class="logo-t" x="450" y="262" text-anchor="middle">MAJOR</text>` +
+    `<path class="logo-line" pathLength="1" d="M330 290H570"/>` +
+    `<text class="logo-s" x="456" y="330" text-anchor="middle">CYBER LOUNGE</text>`;
+  box.hidden = false;
+  let done = false;
+  const finish = () => { if (done) return; done = true; box.classList.add("out"); setTimeout(() => { box.hidden = true; }, 750); };
+  box.addEventListener("click", finish);
+  $("introSkip").addEventListener("click", (e) => { e.stopPropagation(); finish(); });
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { finish(); document.removeEventListener("keydown", k); } });
+  setTimeout(finish, 4600);
+}
+
 store.loadLocal();
+runIntro();
 route();
 connectShared();
 })();
