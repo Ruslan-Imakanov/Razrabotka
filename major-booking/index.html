@@ -1,4 +1,5 @@
 <title>Major Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +29,7 @@
   --r: 14px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--text); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
 .wrap { max-width: 1440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
 button, input, select { font: inherit; color: inherit; }
@@ -130,7 +132,38 @@ button { cursor: pointer; }
 .seat:focus { outline: none; }
 .seat:focus-visible .chair { stroke: #fff; stroke-width: 5; }
 .swipe { display: none; color: var(--muted); font-size: 12px; margin: 8px 0 0; }
-@media (max-width: 960px) { .swipe { display: block; } }
+@media (max-width: 960px) and (min-width: 701px) { .swipe { display: block; } }
+.areas { display: none; }
+.area-hit { cursor: pointer; }
+.area-hit .ap { fill: rgba(8, 9, 16, .86); stroke: var(--gold); stroke-width: 4; }
+.area-hit .ab { fill: rgba(233, 180, 76, .07); stroke: var(--gold); stroke-width: 5; stroke-dasharray: 18 10; }
+.area-hit .at { font-family: var(--f-display); font-weight: 700; font-size: 50px; fill: #fff; text-anchor: middle; }
+.area-hit .ac { font-family: var(--f-body); font-weight: 700; font-size: 38px; fill: var(--gold); text-anchor: middle; }
+#hall.ov .plabel { display: none; }
+#hall.ov .seat { pointer-events: none; }
+@media (max-width: 700px) {
+  .wrap { padding-block: 0 110px; }
+  .top { padding-block: 14px 4px; }
+  .logo { font-size: 22px; }
+  .brand .sub { font-size: 11px; letter-spacing: .04em; }
+  .hero { padding-block: 14px 14px; }
+  .hero h1 { font-size: 27px; }
+  .hero p { font-size: 14px; }
+  .picker { padding: 12px; gap: 12px; }
+  .chips.m-scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips.scroll { scrollbar-width: none; }
+  .mapcard { padding: 10px; }
+  .maphead { margin-bottom: 10px; }
+  .legend { gap: 6px 12px; font-size: 11px; }
+  .areas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
+  .areas button { flex: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-weight: 700; font-size: 13px; color: var(--muted); }
+  .areas button[aria-selected="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  .mapscroll { overflow: hidden; }
+  #hall { min-width: 0; transition: height .38s cubic-bezier(.4,0,.2,1); }
+  .zones { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; scrollbar-width: none; padding-bottom: 2px; }
+  .zone { flex: 0 0 80%; scroll-snap-align: start; }
+  .side { position: static; padding: 16px; }
+}
 
 .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
 .zone { background: var(--surface-2); border-radius: 10px; padding: 12px; border-top: 3px solid var(--zc); min-width: 0; }
@@ -281,7 +314,7 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
     </section>
 
     <section class="card picker" aria-label="Выбор сеанса">
-      <div class="prow"><div class="plbl">День</div><div class="chips" id="dates"></div></div>
+      <div class="prow"><div class="plbl">День</div><div class="chips m-scroll" id="dates"></div></div>
       <div class="prow"><div class="plbl">Начало</div><div class="chips scroll" id="times"></div></div>
       <div class="prow"><div class="plbl">Длительность</div><div class="chips" id="durs"></div></div>
     </section>
@@ -298,6 +331,7 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
             <span><i class="sw off"></i>не работает</span>
           </div>
         </div>
+        <div class="areas" id="areas" role="tablist" aria-label="Залы"></div>
         <div class="mapscroll"><svg id="hall" viewBox="0 0 1595 797" role="group" aria-label="Схема зала Major"></svg></div>
         <p class="swipe">Схему можно листать вбок →</p>
         <div class="zones" id="zoneInfo"></div>
@@ -557,7 +591,7 @@ async function connectShared() {
 const S = {
   date: dstr(new Date()), hour: null, dur: 2, night: false,
   selected: new Set(), step: "select", cur: null, pay: "kaspi",
-  adminDate: dstr(new Date()), tab: "bookings", sideStep: null
+  adminDate: dstr(new Date()), tab: "bookings", sideStep: null, area: "all"
 };
 const cfg = () => store.cfg;
 
@@ -668,6 +702,16 @@ function renderMap() {
       `<title>${esc(z.name)} · ${s.label} — ${stText}${clickable ? " · " + esc(fmt(seatPrice(s.zone))) : ""}</title>${shape}` +
       `<text class="num" x="${s.x}" y="${s.y + 5}">${s.label}</text></g>`);
   }
+  if (isMobile() && S.area === "all") {
+    for (const k of ["standard", "south", "west"]) {
+      const a = AREAS[k]; const free = SEATS.filter((s) => a.ids(s) && seatState(s, w, now) === "free").length;
+      const nm = areaName(k), cx = a.x + a.w / 2, cy = a.y + a.h / 2, pw = Math.max(nm.length * 33, 260) + 56;
+      p.push(`<g class="area-hit" data-area="${k}"><rect class="ab" x="${a.x + 6}" y="${a.y + 6}" width="${a.w - 12}" height="${a.h - 12}" rx="22"/>` +
+        `<rect class="ap" x="${cx - pw / 2}" y="${cy - 62}" width="${pw}" height="124" rx="30"/>` +
+        `<text class="at" x="${cx}" y="${cy - 6}">${esc(nm)}</text>` +
+        `<text class="ac" x="${cx}" y="${cy + 42}">свободно ${free}</text></g>`);
+    }
+  }
   $("hall").innerHTML = p.join("");
   // drop selections that became unavailable
   if (S.step === "select") {
@@ -676,6 +720,42 @@ function renderMap() {
     if (changed) { renderMap(); renderSide(true); }
   }
 }
+/* mobile: overview of the whole club, tap a hall to zoom in */
+const AREAS = {
+  all:      { x: 0,   y: 0,   w: 1595, h: 797 },
+  standard: { x: 480, y: 8,   w: 440,  h: 335, zones: ["standard"] },
+  south:    { x: 248, y: 450, w: 445,  h: 345, zones: ["comfort", "vip"], ids: (s) => s.zone === "comfort" || (s.zone === "vip" && s.y > 400) },
+  west:     { x: 8,   y: 70,  w: 478,  h: 362, zones: ["vip", "ps5"], ids: (s) => s.zone === "ps5" || (s.zone === "vip" && s.y < 400) }
+};
+AREAS.standard.ids = (s) => s.zone === "standard";
+const mq = window.matchMedia("(max-width: 700px)");
+const isMobile = () => mq.matches;
+function areaName(k) { return k === "all" ? "Весь клуб" : k === "standard" ? cfg().zones.standard.name : k === "south" ? "Comfort · VIP" : "VIP · PS5"; }
+function renderAreas() {
+  $("areas").innerHTML = ["all", "standard", "south", "west"].map((k) => `<button role="tab" data-area="${k}" aria-selected="${S.area === k}">${esc(areaName(k))}</button>`).join("");
+}
+let viewAnim = null;
+function applyView(animate) {
+  const hall = $("hall");
+  const box = isMobile() ? AREAS[S.area] : AREAS.all;
+  hall.classList.toggle("ov", isMobile() && S.area === "all");
+  const W = hall.parentElement.clientWidth || 360;
+  hall.style.height = isMobile() ? Math.round(W * box.h / box.w) + "px" : "";
+  const to = [box.x, box.y, box.w, box.h];
+  const vb = hall.viewBox.baseVal; const from = vb ? [vb.x, vb.y, vb.width, vb.height] : to;
+  cancelAnimationFrame(viewAnim);
+  let reduce = false; try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch {}
+  if (!animate || reduce) { hall.setAttribute("viewBox", to.join(" ")); return; }
+  const t0 = performance.now(), D = 380;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    hall.setAttribute("viewBox", from.map((v, i) => v + (to[i] - v) * e).join(" "));
+    if (k < 1) viewAnim = requestAnimationFrame(step);
+  };
+  viewAnim = requestAnimationFrame(step);
+}
+function setArea(k) { if (!AREAS[k] || S.area === k) return; S.area = k; renderAreas(); renderMap(); applyView(true); }
+
 function renderZones() {
   const c = cfg();
   $("zoneInfo").innerHTML = ZONE_KEYS.map((k) => {
@@ -890,7 +970,7 @@ function route() {
 function renderAll() {
   ensureValidTime();
   renderFoot();
-  if (!$("client").hidden) { renderPicker(); renderMap(); renderZones(); renderSide(true); }
+  if (!$("client").hidden) { renderPicker(); renderAreas(); renderMap(); applyView(false); renderZones(); renderSide(true); }
   else { renderAdmin(); renderMobileBar(); }
 }
 function onDataChange() {
@@ -906,7 +986,13 @@ $("durs").addEventListener("click", (e) => {
   if (b.dataset.night) S.night = !S.night; else { S.dur = +b.dataset.dur; S.night = false; }
   renderAll();
 });
-$("hall").addEventListener("click", (e) => { const g = e.target.closest("[data-seat]"); if (g) toggleSeat(g.dataset.seat); });
+$("hall").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-area]"); if (a) { setArea(a.dataset.area); return; }
+  const g = e.target.closest("[data-seat]"); if (g) toggleSeat(g.dataset.seat);
+});
+$("areas").addEventListener("click", (e) => { const b = e.target.closest("[data-area]"); if (b) setArea(b.dataset.area); });
+let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { renderMap(); applyView(false); }, 120); });
+mq.addEventListener?.("change", () => { S.area = "all"; renderAreas(); renderMap(); applyView(false); });
 $("hall").addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target.closest("[data-seat]"); if (g) { e.preventDefault(); toggleSeat(g.dataset.seat); const n = $("hall").querySelector(`[data-seat="${g.dataset.seat}"]`); if (n && n.tabIndex === 0) n.focus(); } });
 $("side").addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
