@@ -1,4 +1,4 @@
-<title>Major Booking</title>
+<title>Respawn Arena Booking</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,6 +150,9 @@ button { cursor: pointer; }
 .plabel.z-vip rect { stroke: var(--z-vip); } .plabel.z-vip text { fill: var(--z-vip); }
 .plabel.z-ps5 rect { stroke: var(--z-ps5); } .plabel.z-ps5 text { fill: var(--z-ps5); }
 .plabel { pointer-events: none; }
+.brandmark { pointer-events: none; }
+.brandmark .bm1 { font: italic 900 96px var(--f-display); fill: #fff; text-anchor: middle; letter-spacing: 2px; filter: drop-shadow(0 0 14px rgba(255,255,255,.35)); }
+.brandmark .bm2 { font: italic 800 38px var(--f-display); fill: var(--yellow); text-anchor: middle; letter-spacing: 26px; filter: drop-shadow(0 0 10px rgba(255,210,63,.6)); }
 .seat .chair { fill: rgba(8, 9, 16, .82); stroke-width: 3; transition: fill .15s, stroke-width .15s; }
 .seat .num { font: 700 14px var(--f-mono); fill: #fff; text-anchor: middle; pointer-events: none; }
 .seat.isroom .num { font: italic 900 22px var(--f-display); }
@@ -352,8 +355,8 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
 .intro .key-fill { fill: #fff; opacity: 0; animation: lit .25s ease-out forwards; animation-delay: var(--d); }
 .intro .key-txt { font: 700 15px var(--f-mono); fill: #000; text-anchor: middle; opacity: 0; animation: lit .25s ease-out forwards; animation-delay: var(--d); }
 .intro .glow { fill: url(#lampglow); opacity: 0; animation: lit .5s ease-out forwards; animation-delay: var(--d); }
-.intro .logo-t { font: italic 900 118px var(--f-display); letter-spacing: 4px; fill: transparent; stroke: #fff; stroke-width: 2; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: logodraw 1s ease forwards 2.85s, logofill .5s ease forwards 3.55s; }
-.intro .logo-s { font: italic 800 24px var(--f-display); letter-spacing: 12px; fill: var(--yellow); opacity: 0; animation: lit .6s ease forwards 3.6s; }
+.intro .logo-t { font: italic 900 104px var(--f-display); letter-spacing: 2px; fill: transparent; stroke: #fff; stroke-width: 2; stroke-dasharray: 1800; stroke-dashoffset: 1800; animation: logodraw 1s ease forwards 2.85s, logofill .5s ease forwards 3.55s; }
+.intro .logo-s { font: italic 800 28px var(--f-display); letter-spacing: 22px; fill: var(--yellow); opacity: 0; animation: lit .6s ease forwards 3.6s; }
 .intro .logo-line { stroke: var(--yellow); stroke-width: 3; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s ease forwards 3.5s; }
 .intro-skip { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); padding: 8px 16px; font-weight: 700; font-size: 13px; opacity: .75; }
 .intro-skip:hover { opacity: 1; }
@@ -411,8 +414,8 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
 
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="#" aria-label="Major Cyber Lounge"><b>MAJOR</b><span>CYBER LOUNGE</span></a>
-    <div class="hinfo"><span class="open"><i class="live"></i>Открыто 24/7</span><span>Костанай, ул. Толстого, 27</span><span class="mono">+7 707 373 12 23</span></div>
+    <a class="logo" href="#" aria-label="Respawn Arena"><b>RESPAWN</b><span>ARENA</span></a>
+    <div class="hinfo"><span class="open"><i class="live"></i>Открыто 24/7</span><span>Костанай, ул. Байтурсынова, 95</span><span class="mono">+7 707 123 45 67</span></div>
     <nav class="nav" aria-label="Разделы">
       <a href="#" id="navClient">Бронь</a>
       <a href="#admin" id="navAdmin">Админка</a>
@@ -424,7 +427,7 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
     <section class="hero">
       <div>
         <p class="eyebrow"><i class="live"></i>Онлайн-бронь мест</p>
-        <h1>Займи своё место <span>в Major</span></h1>
+        <h1>Займи своё место <span>в Respawn</span></h1>
       </div>
       <ol class="steps" id="steps"><li><b>01</b>Сеанс</li><li><b>02</b>Место</li><li><b>03</b>Оплата</li></ol>
     </section>
@@ -461,7 +464,7 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
       <div class="areas" id="areas" role="tablist" aria-label="Залы"></div>
       <div class="arena" id="arena">
         <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
-        <div class="mapscroll"><svg id="hall" viewBox="0 0 1595 797" role="group" aria-label="План клуба Major"></svg></div>
+        <div class="mapscroll"><svg id="hall" viewBox="0 0 1595 797" role="group" aria-label="План клуба Respawn Arena"></svg></div>
         <div class="tip" id="tip" hidden></div>
       </div>
       <p class="swipe">План можно листать вбок →</p>
@@ -572,7 +575,7 @@ td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-s
 "use strict";
 
 /* ---------- config & hall ---------- */
-/* Prices and hardware from the club's 2GIS card (updated 2 Jul 2025). wd = будни, we = выходные.
+/* Demo prices and hardware. wd = будни, we = выходные.
    h1 = 1 час, p3 = пакет «2+1» (3 ч), p5 = пакет «3+2» (5 ч), night = «Ночь». */
 const DEFAULT_CONFIG = {
   zones: {
@@ -592,7 +595,7 @@ const ZONE_KEYS = ["standard", "comfort", "vip", "ps5"];
 const PKG_KEYS = ["h1", "p3", "p5", "night"];
 const PKG_LABEL = { h1: "1 час", p3: "2+1 (3 ч)", p5: "3+2 (5 ч)", night: "Ночь" };
 
-/* Seats sit on the club's own floor plan (plan.jpg, 1595×797). Coordinates are in image pixels. */
+/* Seats sit on the club floor plan (plan.jpg, 1595×797). Coordinates are in image pixels. */
 const PLAN = { w: 1595, h: 797 };
 const LABELS = [
   { zone: "standard", x: 680, y: 305 },
@@ -671,14 +674,14 @@ function sanitizeBooking(id, b) {
 const store = {
   mode: "local", cfg: sanitizeConfig(null), bookings: [], db: null, status: "local",
   loadLocal() {
-    try { this.cfg = sanitizeConfig(JSON.parse(localStorage.getItem("major.cfg") || "null")); } catch { this.cfg = sanitizeConfig(null); }
+    try { this.cfg = sanitizeConfig(JSON.parse(localStorage.getItem("respawn.cfg") || "null")); } catch { this.cfg = sanitizeConfig(null); }
     try {
-      const raw = JSON.parse(localStorage.getItem("major.bookings") || "[]");
+      const raw = JSON.parse(localStorage.getItem("respawn.bookings") || "[]");
       this.bookings = Array.isArray(raw) ? raw.map((b) => sanitizeBooking(b.id, b)).filter(Boolean) : [];
     } catch { this.bookings = []; }
   },
   saveLocal() {
-    try { localStorage.setItem("major.cfg", JSON.stringify(this.cfg)); localStorage.setItem("major.bookings", JSON.stringify(this.bookings)); } catch {}
+    try { localStorage.setItem("respawn.cfg", JSON.stringify(this.cfg)); localStorage.setItem("respawn.bookings", JSON.stringify(this.bookings)); } catch {}
   },
   async addBooking(b) {
     if (this.mode === "shared") {
@@ -697,7 +700,7 @@ const store = {
     this.cfg = sanitizeConfig(cfg);
     if (this.mode !== "shared") this.saveLocal();
   },
-  resetLocal() { try { localStorage.removeItem("major.cfg"); localStorage.removeItem("major.bookings"); } catch {} this.loadLocal(); }
+  resetLocal() { try { localStorage.removeItem("respawn.cfg"); localStorage.removeItem("respawn.bookings"); } catch {} this.loadLocal(); }
 };
 
 async function connectShared() {
@@ -804,6 +807,7 @@ function renderMap() {
   p.push(`<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#2a2d3d"/><rect width="2.5" height="7" fill="#4a4e63"/></pattern></defs>`);
   p.push(`<image href="plan.jpg" x="0" y="0" width="${PLAN.w}" height="${PLAN.h}"/>`);
   p.push(`<rect x="0" y="0" width="${PLAN.w}" height="${PLAN.h}" class="dim"/>`);
+  p.push(`<g class="brandmark" aria-hidden="true"><text class="bm1" x="944" y="628">RESPAWN</text><text class="bm2" x="952" y="684">ARENA</text></g>`);
   for (const l of LABELS) {
     const t = l.zone ? c.zones[l.zone].name + (l.suffix || "") : l.text;
     const tw = Math.round(t.length * 10.8 + 28);
@@ -1023,13 +1027,13 @@ function renderSheet(force) {
   } else if (S.step === "done" && S.cur) {
     const s = S.cur.when.split(", ");
     sh.innerHTML = top("БРОНЬ ПОДТВЕРЖДЕНА", true) +
-      `<div class="ticket"><div class="t-top"><b>MAJOR</b><span>оплачено</span></div>` +
+      `<div class="ticket"><div class="t-top"><b>RESPAWN</b><span>оплачено</span></div>` +
       `<div class="t-code">${esc(S.cur.code)}</div>` +
       `<dl class="t-grid"><div><dt>Дата</dt><dd>${esc(s.slice(0, 2).join(", "))}</dd></div><div><dt>Время</dt><dd>${esc(s[2] || "")}</dd></div>` +
       `<div class="w"><dt>Места</dt><dd>${esc(S.cur.lines.map((l) => l.name).join(", "))}</dd></div>` +
       `<div><dt>Гость</dt><dd>${esc(S.cur.name)}</dd></div><div><dt>Оплачено</dt><dd>${esc(fmt(S.cur.total))}</dd></div></dl>` +
-      `<div class="t-perf"></div>${barcode(S.cur.code)}<p class="t-foot">Покажи код на ресепшене · ул. Толстого, 27, цокольный этаж</p></div>` +
-      `<h2 id="sheetTitle" style="font-size:24px">Ждём тебя в Major</h2>` +
+      `<div class="t-perf"></div>${barcode(S.cur.code)}<p class="t-foot">Покажи код на ресепшене · ул. Байтурсынова, 95, 2 этаж</p></div>` +
+      `<h2 id="sheetTitle" style="font-size:24px">Ждём тебя в Respawn Arena</h2>` +
       `<button class="cta full" data-act="new">Забронировать ещё</button>`;
   } else if (S.step === "expired") {
     sh.innerHTML = top("03 / ОПЛАТА", true) + `<h2 id="sheetTitle">Время вышло</h2>` +
@@ -1090,7 +1094,7 @@ async function createHold(name, phone) {
     id: uid(), seats: lines.map((l) => l.s.id), date: S.date, status: "hold",
     startTs: w.start, endTs: w.end, holdUntil: now + c.holdMin * 60e3,
     name, phone, total: lines.reduce((a, l) => a + l.price, 0),
-    code: "MJ-" + String(1000 + Math.floor(Math.random() * 9000)), label: S.night ? "Ночь" : S.dur + " ч", createdAt: now
+    code: "RA-" + String(1000 + Math.floor(Math.random() * 9000)), label: S.night ? "Ночь" : S.dur + " ч", createdAt: now
   };
   try { await store.addBooking(b); }
   catch (e) { toast("Не удалось сохранить бронь. Попробуй ещё раз"); return; }
@@ -1126,7 +1130,7 @@ function tick() {
 
 /* ---------- admin ---------- */
 let adminUnlocked = false;
-try { adminUnlocked = sessionStorage.getItem("major.admin") === "1"; } catch {}
+try { adminUnlocked = sessionStorage.getItem("respawn.admin") === "1"; } catch {}
 function statusPill(b, now) {
   if (b.status === "paid") return `<span class="pill paid">оплачено</span>`;
   if (b.status === "block") return `<span class="pill block">закрыто</span>`;
@@ -1261,7 +1265,7 @@ sheet.addEventListener("submit", (e) => {
 
 $("gateForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  if ($("pin").value === "1234") { adminUnlocked = true; try { sessionStorage.setItem("major.admin", "1"); } catch {} $("gateErr").textContent = ""; renderAdmin(); }
+  if ($("pin").value === "1234") { adminUnlocked = true; try { sessionStorage.setItem("respawn.admin", "1"); } catch {} $("gateErr").textContent = ""; renderAdmin(); }
   else $("gateErr").textContent = "Неверный PIN. В демо это 1234";
 });
 document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (!t) return; S.tab = t.dataset.tab; renderAdmin(); });
@@ -1315,7 +1319,7 @@ $("resetDemo").addEventListener("click", (e) => {
 });
 
 window.addEventListener("hashchange", route);
-window.addEventListener("storage", (e) => { if (store.mode === "local" && (e.key === "major.cfg" || e.key === "major.bookings")) { store.loadLocal(); onDataChange(); } });
+window.addEventListener("storage", (e) => { if (store.mode === "local" && (e.key === "respawn.cfg" || e.key === "respawn.bookings")) { store.loadLocal(); onDataChange(); } });
 setInterval(tick, 1000);
 setInterval(() => { if (!$("client").hidden && S.step !== "form") renderMap(); else if ($("client").hidden) renderAdmin(); }, 20000);
 
@@ -1333,7 +1337,7 @@ function runIntro() {
   a.push(L("M184 120H260M184 140H330M184 160H300M184 180H240", 0.6));
   a.push(L(rp(70, 255, 400, 150, 14), 0.2));
   const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]; const x0 = [86, 98, 116];
-  const lit = { M: 1.7, A: 1.9, J: 2.1, O: 2.3, R: 2.5 };
+  const lit = { R: 1.6, E: 1.73, S: 1.86, P: 1.99, A: 2.12, W: 2.25, N: 2.38 };
   const fills = [];
   rows.forEach((row, r) => [...row].forEach((ch, i) => {
     const x = x0[r] + i * 37, y = 268 + r * 35;
@@ -1354,9 +1358,9 @@ function runIntro() {
   $("introArt").innerHTML =
     `<defs><radialGradient id="lampglow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>` +
     `<g class="art">${glows}${a.join("")}${fills.join("")}</g>` +
-    `<text class="logo-t" x="450" y="262" text-anchor="middle">MAJOR</text>` +
+    `<text class="logo-t" x="450" y="262" text-anchor="middle">RESPAWN</text>` +
     `<path class="logo-line" pathLength="1" d="M330 290H570"/>` +
-    `<text class="logo-s" x="456" y="330" text-anchor="middle">CYBER LOUNGE</text>`;
+    `<text class="logo-s" x="456" y="330" text-anchor="middle">ARENA</text>`;
   box.hidden = false;
   let done = false;
   const finish = () => { if (done) return; done = true; box.classList.add("out"); setTimeout(() => { box.hidden = true; }, 750); };

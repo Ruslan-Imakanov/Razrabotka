@@ -22,7 +22,7 @@ banner_css = """
 body { margin: 0; }
 .demo-bar { position: relative; z-index: 2; background: #ffd23f; color: #121004; text-align: center; font: 700 12.5px "Manrope", system-ui, sans-serif; padding: 7px 16px; letter-spacing: .02em; }
 </style>"""
-banner = '<div class="demo-bar">Демо-прототип онлайн-брони для Major Cyber Lounge. Брони и оплата ненастоящие.</div>\n'
+banner = '<div class="demo-bar">Демо-прототип онлайн-брони компьютерного клуба. Клуб, брони и оплата вымышленные.</div>\n'
 
 html = (
     "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n"

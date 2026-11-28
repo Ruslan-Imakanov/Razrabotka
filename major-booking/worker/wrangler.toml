@@ -1,4 +1,4 @@
-name = "major-booking-demo"
+name = "respawn-arena"
 main = "worker.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
