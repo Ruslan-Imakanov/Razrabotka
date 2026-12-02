@@ -1,0 +1,24 @@
+# /etc/systemd/system/igla-booking.service
+# systemctl daemon-reload && systemctl enable --now igla-booking
+[Unit]
+Description=IGLA booking (киноужины: бронирование, оплата, админка)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=igla
+Group=igla
+WorkingDirectory=/opt/igla-booking
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning src/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/igla-booking/data
+
+[Install]
+WantedBy=multi-user.target

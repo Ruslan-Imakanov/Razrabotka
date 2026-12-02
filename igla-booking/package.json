@@ -1,0 +1,23 @@
+{
+  "name": "igla-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Бронирование столов на киноужины: блоки для Тильды, админка, оплата Т-Банк, QR-билеты",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "PAYMENT_MODE=mock MAIL_TRANSPORT=file DEV_PAGES=1 SEED_DEMO=1 node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
+    "set-password": "node --disable-warning=ExperimentalWarning src/cli.js set-password",
+    "backup": "node --disable-warning=ExperimentalWarning src/cli.js backup"
+  },
+  "dependencies": {
+    "html5-qrcode": "2.3.8",
+    "nodemailer": "10.5.0",
+    "qrcode": "1.5.4"
+  }
+}

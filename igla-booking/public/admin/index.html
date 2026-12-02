@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка — ИГЛА</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <form class="login-box" id="loginForm">
+    <div class="logo"><b>ИГЛА</b><small>мастерская кино</small></div>
+    <h1>Вход в админку</h1>
+    <label class="fld"><span>Пароль</span><input type="password" id="loginPass" autocomplete="current-password" required></label>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" type="submit">Войти</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="logo"><b>ИГЛА</b><small>мастерская кино</small></div>
+    <div class="top-r"><span class="mode" id="modeBadge"></span><a class="mini" id="siteLink" target="_blank" rel="noopener">Открыть сайт</a><button class="mini" id="logout" type="button">Выйти</button></div>
+  </header>
+  <main class="wrap">
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="films" class="on">Фильмы</button>
+      <button type="button" data-tab="sess">Сеансы и столы</button>
+      <button type="button" data-tab="book">Брони</button>
+      <button type="button" data-tab="guests">Гости на вечер</button>
+      <button type="button" data-tab="door">Вход по QR</button>
+      <button type="button" data-tab="promo">Промокоды и сертификаты</button>
+      <button type="button" data-tab="wait">Лист ожидания <span class="badge" id="waitBadge" hidden></span></button>
+      <button type="button" data-tab="stats">Аналитика</button>
+      <button type="button" data-tab="settings">Письма и настройки</button>
+    </nav>
+
+    <!-- Фильмы -->
+    <section class="pane on" data-pane="films">
+      <div class="card">
+        <h2>Фильмы</h2>
+        <p class="hint">Добавили фильм здесь — он сразу появился в афише на сайте. Чтобы убрать фильм с сайта, не удаляя его, снимите галочку «В афише».</p>
+        <div class="scroll"><table id="filmTbl"></table></div>
+        <div class="row-actions"><button class="mini solid" type="button" id="filmNew">+ Добавить фильм</button></div>
+      </div>
+      <div class="card" id="filmFormCard" hidden>
+        <h2 id="filmFormTitle">Новый фильм</h2>
+        <p class="hint">Описание, возраст и постер показываются на сайте. Год, жанр, страна и длительность складываются в строку под постером в афише.</p>
+        <form id="filmForm" class="ff" novalidate>
+          <label class="full">Название<input name="title" maxlength="120" required placeholder="Например, Амели"></label>
+          <label>Год<input name="year" inputmode="numeric" maxlength="4" placeholder="2016"></label>
+          <label>Жанр<input name="genre" maxlength="60" placeholder="драма"></label>
+          <label>Страна<input name="country" maxlength="60" placeholder="США"></label>
+          <label>Длительность, мин<input name="duration" inputmode="numeric" maxlength="3" placeholder="128"></label>
+          <label>Возраст<select name="age"><option value="">—</option><option>0+</option><option>6+</option><option>12+</option><option selected>16+</option><option>18+</option></select></label>
+          <label class="full">Описание<textarea name="description" maxlength="3000" placeholder="Пара абзацев о фильме"></textarea></label>
+          <div class="full poster-row"><div class="thumb big" id="ffThumb"></div><div><label class="mini file-btn">Загрузить постер<input type="file" id="ffPoster" accept="image/jpeg,image/png,image/webp"></label>
+            <button class="mini red" type="button" id="ffPosterDel" hidden>Убрать постер</button><p class="hint small">Вертикальный, примерно 2:3. Картинка уменьшится автоматически.</p></div></div>
+          <div class="full row-actions"><button class="mini solid" type="submit" id="ffSave">Сохранить</button><button class="mini" type="button" id="ffCancel">Отмена</button><span class="err" id="ffErr"></span></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Сеансы и столы -->
+    <section class="pane" data-pane="sess">
+      <div class="card">
+        <div class="h-row"><h2>Сеансы фильма</h2><select id="sessFilm"></select></div>
+        <p class="hint">Дата и время меняются прямо в таблице. «Скрыть» убирает сеанс с сайта, не удаляя брони.</p>
+        <div class="scroll"><table id="sessTbl"></table></div>
+        <div class="row-actions"><input type="date" id="newDate"><input type="time" id="newTime" value="19:00"><button class="mini solid" type="button" id="addSess">+ Добавить сеанс</button><span class="err" id="sessErr"></span></div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <h2>Закрыть столы вручную</h2>
+          <p class="hint">Для броней по телефону и «своих». Нажмите на свободный стол — он закроется на сайте. Нажмите на закрытый — откроется.</p>
+          <div class="row-actions" style="margin:0 0 12px"><select id="manSid"></select></div>
+          <div class="ahall"><svg id="ahall" role="group" aria-label="Схема зала"></svg></div>
+          <div class="legend"><span><i></i>Свободно</span><span><i class="l3"></i>Продано</span><span><i class="l4"></i>Закрыт вручную</span><span><i class="l5"></i>Идёт оплата</span></div>
+        </div>
+        <div class="card">
+          <h2>Цены за место</h2>
+          <p class="hint">Цена стола = цена за место × количество мест. Новые цены действуют для новых броней.</p>
+          <div class="scroll"><table id="priceTbl"></table></div>
+          <div class="row-actions"><button class="mini solid" type="button" id="savePrices">Сохранить цены</button><span class="err" id="priceErr"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Брони -->
+    <section class="pane" data-pane="book">
+      <div class="card">
+        <h2>Брони</h2>
+        <p class="hint">Отмена оплаченной брони возвращает деньги гостю через банк, освобождает стол и пишет первому из листа ожидания.</p>
+        <div class="row-actions filters" style="margin:0 0 14px">
+          <select id="bookSid"></select>
+          <select id="bookStatus"><option value="">Действующие и отменённые</option><option value="paid">Оплачено</option><option value="pending">Ждут оплаты</option><option value="cancelled">Отменены</option><option value="all">Все, включая неоплаченные</option></select>
+          <input type="search" id="bookQ" placeholder="Имя, телефон, почта или № билета">
+          <a class="mini" id="csvLink" href="#">Выгрузить в Excel</a>
+        </div>
+        <div class="scroll"><table id="bookTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- Гости на вечер -->
+    <section class="pane" data-pane="guests">
+      <div class="card" id="printArea">
+        <div class="print-title" id="printTitle"></div>
+        <div class="noprint"><h2>Список гостей на вечер</h2><p class="hint">Для официантов и кухни: кто за каким столом и у кого аллергии.</p>
+          <div class="row-actions" style="margin:0 0 12px"><select id="guestSid"></select><button class="mini solid" type="button" id="printBtn">Распечатать</button></div></div>
+        <div id="guestSummary" class="hint"></div>
+        <div class="scroll"><table id="guestTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- Вход по QR -->
+    <section class="pane" data-pane="door">
+      <div class="two">
+        <div class="card">
+          <h2>Проверка билетов на входе</h2>
+          <p class="hint">Откройте эту страницу на телефоне и сканируйте QR-код из письма гостя. Номер билета можно ввести и вручную.</p>
+          <div class="scan"><input id="scanIn" placeholder="Номер билета" autocomplete="off" autocapitalize="characters"><button class="mini solid" type="button" id="scanBtn">Проверить</button><button class="mini" type="button" id="camBtn">📷 Камера</button></div>
+          <div id="reader"></div>
+          <div class="scanres" id="scanRes" aria-live="assertive"></div>
+        </div>
+        <div class="card">
+          <h2>Кто уже пришёл</h2>
+          <div class="row-actions" style="margin:0 0 12px"><select id="doorSid"></select></div>
+          <div id="doorStat" class="hint"></div>
+          <div class="scroll"><table id="doorTbl"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Промокоды -->
+    <section class="pane" data-pane="promo">
+      <div class="card">
+        <h2>Промокоды и подарочные сертификаты</h2>
+        <p class="hint">Промокод — скидка в процентах. Сертификат — фиксированная сумма, обычно на одно использование. Гость вводит код в форме перед оплатой.</p>
+        <div class="scroll"><table id="promoTbl"></table></div>
+        <form class="row-actions" id="promoForm" novalidate>
+          <input name="code" placeholder="Код, например НОВЫЙГОД" maxlength="40">
+          <select name="kind"><option value="pct">Скидка, %</option><option value="rub">Сертификат, ₽</option></select>
+          <input name="value" type="number" min="1" placeholder="Размер" style="width:110px">
+          <input name="maxUses" type="number" min="1" placeholder="Сколько раз" style="width:130px">
+          <button class="mini" type="button" id="genCode">Сгенерировать код</button>
+          <button class="mini solid" type="submit">+ Добавить</button><span class="err" id="promoErr"></span>
+        </form>
+      </div>
+    </section>
+
+    <!-- Лист ожидания -->
+    <section class="pane" data-pane="wait">
+      <div class="card">
+        <h2>Лист ожидания</h2>
+        <p class="hint">Гости оставляют почту на распроданный сеанс. Когда стол освобождается (отмена брони или вы открыли закрытый стол), первому в очереди автоматически уходит письмо.</p>
+        <div class="scroll"><table id="waitTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- Аналитика -->
+    <section class="pane" data-pane="stats">
+      <div class="kpis" id="kpis"></div>
+      <div class="two">
+        <div class="card funnel"><h2>Воронка бронирования</h2><p class="hint">Сколько гостей дошли до каждого шага.</p><div id="funnel"></div></div>
+        <div class="card"><h2>Заполняемость сеансов</h2><div class="scroll"><table id="occTbl"></table></div></div>
+      </div>
+    </section>
+
+    <!-- Настройки -->
+    <section class="pane" data-pane="settings">
+      <div class="two">
+        <div class="card">
+          <h2>Настройки</h2>
+          <div class="switch"><div>Время на оплату<small>Сколько минут стол держится за гостем</small></div><select id="setHold"><option value="10">10 минут</option><option value="15">15 минут</option><option value="20">20 минут</option><option value="30">30 минут</option></select></div>
+          <div class="switch"><div>Закрывать продажу<small>За сколько минут до начала сеанса</small></div><select id="setClose"><option value="0">в момент начала</option><option value="30">за 30 минут</option><option value="60">за час</option><option value="120">за 2 часа</option><option value="1440">за сутки</option></select></div>
+          <div class="switch"><div>Напоминание гостю за день<small>Письмо с адресом в 12:00 накануне</small></div><input type="checkbox" id="setRemind"></div>
+          <div class="switch"><div>Письма листу ожидания<small>Когда освобождается стол</small></div><input type="checkbox" id="setWait"></div>
+          <div class="switch"><div>Письмо-билет с QR после оплаты<small>Отправляется всегда</small></div><input type="checkbox" checked disabled></div>
+          <h2 class="mt">Журнал писем</h2>
+          <ul class="log" id="mailLog"></ul>
+        </div>
+        <div class="card">
+          <h2>Как выглядят письма</h2>
+          <div class="row-actions" style="margin:0 0 12px"><select id="mailPick"><option value="ticket">Билет после оплаты</option><option value="reminder">Напоминание за день</option><option value="waitlist">Лист ожидания: освободился стол</option><option value="cancel">Отмена брони</option></select></div>
+          <iframe id="mailFrame" title="Пример письма" class="mail-frame"></iframe>
+        </div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <h2>Код для Тильды</h2>
+          <p class="hint">Вставляется в блок T123 «HTML-код». Афиша — на главную, бронирование — на отдельную страницу.</p>
+          <label class="code-l">Афиша (главная страница)<textarea readonly id="codeAfisha"></textarea></label>
+          <label class="code-l">Бронирование (страница бронирования)<textarea readonly id="codeBooking"></textarea></label>
+        </div>
+        <div class="card">
+          <h2>Пароль</h2>
+          <form id="pwForm" class="ff" novalidate>
+            <label class="full">Текущий пароль<input type="password" name="current" autocomplete="current-password"></label>
+            <label class="full">Новый пароль (от 8 символов)<input type="password" name="next" autocomplete="new-password"></label>
+            <div class="full row-actions"><button class="mini solid" type="submit">Сменить пароль</button><span class="err" id="pwErr"></span></div>
+          </form>
+          <h2 class="mt">Подключения</h2>
+          <div id="envInfo" class="hint"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="mod" id="mod"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip"></div>
+
+<script src="/admin/vendor/html5-qrcode.min.js" defer></script>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>
