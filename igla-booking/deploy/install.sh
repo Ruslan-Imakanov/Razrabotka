@@ -110,6 +110,7 @@ if [ ! -f /usr/local/share/ca-certificates/russian_trusted_root_ca.crt ]; then
 fi
 mkdir -p /etc/systemd/system/igla-booking.service.d
 printf '[Service]\nEnvironment=NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt\n' > /etc/systemd/system/igla-booking.service.d/ca.conf
+install -m 755 deploy/igla-set.sh /usr/local/bin/igla-set
 cp deploy/igla-booking.service /etc/systemd/system/igla-booking.service
 systemctl daemon-reload
 systemctl enable igla-booking >/dev/null 2>&1
