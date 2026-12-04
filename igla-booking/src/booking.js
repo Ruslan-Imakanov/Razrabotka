@@ -9,7 +9,7 @@ const PAY_REFUND = new Set(['REFUNDED', 'PARTIAL_REFUNDED', 'REVERSED']);
 const PAY_FINAL = new Set(['CONFIRMED', ...PAY_REFUND]);
 const PAY_IN_PROGRESS = new Set(['AUTHORIZING', '3DS_CHECKING', '3DS_CHECKED', 'AUTHORIZED', 'CONFIRMING']);
 
-function createBookingService({ db, config, settings, tbank, mailer, live, log }) {
+function createBookingService({ db, config, settings, tbank, mailer, notifier = null, live, log }) {
   const busy = new Set(); // брони, которые сейчас обрабатываются асинхронно (защита от гонок)
 
   /* ================= чтение ================= */
@@ -318,6 +318,7 @@ function createBookingService({ db, config, settings, tbank, mailer, live, log }
     if (outcome === 'paid') {
       live.changed(session(b.session_id));
       sendTicket(b.id).catch((e) => log.error('ticket', e.message));
+      if (notifier) notifier.paid(ctx(booking(b.id))).catch((e) => log.error('notify', e.message));
     } else if (outcome === 'duplicate') {
       log.error('duplicate payment', b.id, pay.id);
       refundPayment(pay).catch((e) => log.error('refund duplicate', e.message));

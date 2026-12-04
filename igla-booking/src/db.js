@@ -153,6 +153,10 @@ const DEFAULT_SETTINGS = {
   bookingCloseMinutes: 0,   // за сколько минут до начала закрывать продажу
   reminderEnabled: true,    // письмо-напоминание за день
   waitlistEnabled: true,    // письма листу ожидания
+  notifyEmails: '',         // кому писать о новых бронях (через запятую)
+  tgToken: '',              // токен Telegram-бота для уведомлений о бронях
+  tgChats: [],              // чаты, куда бот присылает уведомления
+  tgBotName: '',
   adminPasswordHash: '',
 };
 
@@ -208,7 +212,7 @@ function createSettings(db) {
       cache[key] = value;
       db.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value));
     },
-    all() { const o = { ...DEFAULT_SETTINGS, ...cache }; delete o.adminPasswordHash; return o; },
+    all() { const o = { ...DEFAULT_SETTINGS, ...cache }; delete o.adminPasswordHash; delete o.tgToken; return o; },
   };
 }
 

@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { openDb, createSettings } = require('./db');
 const { createTbank } = require('./tbank');
 const { createMailer } = require('./mailer');
+const { createNotifier } = require('./notify');
 const { createLive } = require('./live');
 const { createBookingService } = require('./booking');
 const { createAdminApi, hashPassword } = require('./admin');
@@ -87,8 +88,9 @@ function createApp(config, { logger } = {}) {
   const tbank = config.paymentMode === 'tbank' ? createTbank(config.tbank) : null;
   const mailer = createMailer({ config, db, log });
   const live = createLive();
-  const svc = createBookingService({ db, config, settings, tbank, mailer, live, log });
-  const admin = createAdminApi({ db, settings, config, svc, log });
+  const notifier = createNotifier({ settings, mailer, log });
+  const svc = createBookingService({ db, config, settings, tbank, mailer, notifier, live, log });
+  const admin = createAdminApi({ db, settings, config, svc, notifier, log });
   const serveStatic = createStatic();
 
   const limits = {

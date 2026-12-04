@@ -187,6 +187,22 @@
           <iframe id="mailFrame" title="Пример письма" class="mail-frame"></iframe>
         </div>
       </div>
+      <div class="card">
+        <h2>Уведомления о новых бронях</h2>
+        <p class="hint">О каждой оплаченной брони: фильм, сеанс, стол, имя и телефон гостя, сумма.</p>
+        <form id="ntfForm" class="ff" novalidate>
+          <label class="full">Почта (можно несколько через запятую)<input name="emails" id="ntfEmails" placeholder="name@yandex.ru" autocomplete="off"></label>
+          <div class="full row-actions"><button class="mini solid" type="submit">Сохранить почту</button></div>
+        </form>
+        <div class="ff" style="margin-top:14px">
+          <div class="full hint" id="tgState"></div>
+          <div id="tgSetup" class="full">
+            <p class="hint" style="margin:0 0 8px">Telegram: 1) в Telegram откройте @BotFather → /newbot → придумайте имя → он пришлёт токен; 2) откройте своего нового бота и нажмите «Старт» (или добавьте его в общую группу); 3) вставьте токен сюда и нажмите «Подключить».</p>
+            <label class="full">Токен бота<input id="tgToken" placeholder="1234567890:AAH…" autocomplete="off"></label>
+          </div>
+          <div class="full row-actions"><button class="mini solid" type="button" id="tgConnect">Подключить Telegram</button><button class="mini" type="button" id="tgOff">Отключить Telegram</button><button class="mini" type="button" id="ntfTest">Проверить уведомления</button><span class="err" id="ntfErr"></span></div>
+        </div>
+      </div>
       <div class="two">
         <div class="card">
           <h2>Код для Тильды</h2>

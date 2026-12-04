@@ -431,3 +431,62 @@ test('ограничения: частые брони с одного адрес
   for (let i = 0; i < 7; i++) login.push((await T.req('POST', '/admin/api/login', { password: 'x' }, { 'X-Requested-With': 'igla-admin', 'X-Real-IP': '198.51.100.9' })).status);
   assert.equal(login[6], 429, 'подбор пароля блокируется');
 });
+
+test('уведомления владельцам о новых бронях: почта и Telegram', async (t) => {
+  const T = await startApp({ PAYMENT_MODE: 'mock' });
+  t.after(() => T.close());
+  await T.login();
+  const { session } = await T.createFilmWithSession('Уведомления', 4);
+
+  assert.equal((await T.admin('PUT', '/admin/api/settings', { notifyEmails: 'не-почта' })).status, 400);
+  const ok = await T.admin('PUT', '/admin/api/settings', { notifyEmails: 'Owner@Example.com; boss@example.com' });
+  assert.equal(ok.status, 200, ok.text);
+  assert.equal(ok.json.settings.notifyEmails, 'owner@example.com, boss@example.com');
+  assert.equal('tgToken' in ok.json.settings, false);
+
+  const test1 = await T.admin('POST', '/admin/api/notify-test');
+  assert.equal(test1.status, 200, test1.text);
+
+  await T.admin('POST', '/admin/api/promos', { code: 'FREE-ALL', kind: 'rub', value: 100000 });
+  const b = await T.guest('POST', '/api/bookings', { sessionId: session.id, tables: [3], promo: 'FREE-ALL', ...T.guestForm({ phone: '+7 911 000-11-22' }) });
+  assert.equal(b.json.status, 'paid');
+  await new Promise((r) => setTimeout(r, 300));
+  const staff = T.outbox().find((m) => m.name.includes('-staff-') && m.html.includes('Уведомления'));
+  assert.ok(staff, 'письмо владельцу о брони');
+  assert.match(staff.html, /Стол: 3/);
+  assert.match(staff.html, /\+7 911 000-11-22|79110001122/);
+
+  const tgRoutes = (await T.admin('POST', '/admin/api/telegram', { token: 'abc' }));
+  assert.equal(tgRoutes.status, 400);
+});
+
+test('Telegram: подключение бота и отправка уведомления', async () => {
+  const { createNotifier } = require('../src/notify');
+  const store = {};
+  const settings = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
+  const sent = [];
+  let updates = [];
+  const fetchImpl = async (url, opt) => {
+    const method = url.split('/').pop();
+    const body = JSON.parse(opt.body);
+    const ok = (result) => ({ status: 200, json: async () => ({ ok: true, result }) });
+    if (method === 'getMe') return ok({ username: 'igla_test_bot' });
+    if (method === 'getUpdates') return ok(updates);
+    if (method === 'sendMessage') { sent.push(body); return ok({}); }
+    return { status: 404, json: async () => ({ ok: false, description: 'Not Found' }) };
+  };
+  const n = createNotifier({ settings, mailer: { send: async () => ({ ok: true }) }, log: { error() {} }, fetchImpl });
+  const token = '123456789:AAHabcdefghijklmnopqrstuvwxyz0123456';
+  await assert.rejects(n.connectTelegram(token), /никто не написал/);
+  updates = [{ message: { chat: { id: 42, first_name: 'Глеб' } } }, { my_chat_member: { chat: { id: -100, title: 'ИГЛА брони' } } }];
+  const r = await n.connectTelegram(token);
+  assert.equal(r.chats.length, 2);
+  await n.paid({
+    booking: { id: 1, tables: '[5]', seats: 2, first_name: 'Анна', last_name: 'Петрова', phone: '+79991234567', email: 'a@example.com', amount: 5000, code: 'ABC123', promo_code: null },
+    session: { date: '2026-12-20', time: '19:00', starts_at: Date.parse('2026-12-20T16:00:00Z') },
+    film: { title: 'Токио' },
+  });
+  assert.equal(sent.length, 2);
+  assert.match(sent[0].text, /Токио/);
+  assert.match(sent[0].text, /Стол: 5/);
+});

@@ -34,7 +34,7 @@ function parseCookies(req) {
   return out;
 }
 
-function createAdminApi({ db, settings, config, svc, log }) {
+function createAdminApi({ db, settings, config, svc, notifier, log }) {
   const loginLimiter = new U.RateLimiter(6, 15 * 60 * 1000);
   const uploadsDir = path.join(config.dataDir, 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -442,8 +442,30 @@ function createAdminApi({ db, settings, config, svc, log }) {
     }
     if (b.reminderEnabled !== undefined) settings.set('reminderEnabled', !!b.reminderEnabled);
     if (b.waitlistEnabled !== undefined) settings.set('waitlistEnabled', !!b.waitlistEnabled);
+    if (b.notifyEmails !== undefined) {
+      const { list, bad } = notifier.parseEmails(b.notifyEmails);
+      if (bad.length) throw new HttpError(400, 'VALIDATION', `Неверный адрес почты: ${bad[0]}`);
+      if (list.length > 10) throw new HttpError(400, 'VALIDATION', 'Не больше 10 адресов');
+      settings.set('notifyEmails', list.join(', '));
+    }
     svc.broadcastAll();
     json(res, 200, { ok: true, settings: settings.all() });
+  });
+
+  /* ---------- уведомления о бронях ---------- */
+  r.post('/admin/api/telegram', async (req, res) => {
+    const b = await readJson(req);
+    try { await notifier.connectTelegram(b.token || settings.get('tgToken')); } catch (e) { throw new HttpError(400, 'TELEGRAM', e.message); }
+    json(res, 200, { ok: true, settings: settings.all() });
+  });
+  r.del('/admin/api/telegram', async (req, res) => {
+    notifier.disconnectTelegram();
+    json(res, 200, { ok: true, settings: settings.all() });
+  });
+  r.post('/admin/api/notify-test', async (req, res) => {
+    let out;
+    try { out = await notifier.test(); } catch (e) { throw new HttpError(400, 'NOTIFY', e.message); }
+    json(res, 200, { ok: true, result: out });
   });
 
   /* ---------- обработчик ---------- */

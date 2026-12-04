@@ -496,6 +496,7 @@
     $('#setHold').value = String(s.holdMinutes); $('#setClose').value = String(s.bookingCloseMinutes);
     if (!$('#setClose').value) { var o = document.createElement('option'); o.value = String(s.bookingCloseMinutes); o.textContent = 'за ' + s.bookingCloseMinutes + ' мин'; $('#setClose').appendChild(o); $('#setClose').value = o.value; }
     $('#setRemind').checked = !!s.reminderEnabled; $('#setWait').checked = !!s.waitlistEnabled;
+    rNotify();
     var e = ST.env;
     var afisha = '<div data-igla="afisha" data-booking-url="' + e.bookingPageUrl + '"></div>\n<script src="' + e.publicUrl + '/widget.js" defer></' + 'script>';
     var booking = '<div data-igla="booking"></div>\n<script src="' + e.publicUrl + '/widget.js" defer></' + 'script>';
@@ -505,11 +506,35 @@
       'Капча: <b>' + (e.captcha ? 'включена' : 'выключена') + '</b><br>Страница бронирования: <a href="' + esc(e.bookingPageUrl) + '" target="_blank" rel="noopener">' + esc(e.bookingPageUrl) + '</a>';
     $('#mailFrame').src = '/admin/api/mail-preview/' + $('#mailPick').value;
     api('GET', '/admin/api/mail-log').then(function (d) {
-      var KIND = { ticket: 'Билет', reminder: 'Напоминание', waitlist: 'Лист ожидания', cancel: 'Отмена брони', conflict: 'Возврат (оплата опоздала)' };
+      var KIND = { staff: 'Уведомление о брони', ticket: 'Билет', reminder: 'Напоминание', waitlist: 'Лист ожидания', cancel: 'Отмена брони', conflict: 'Возврат (оплата опоздала)' };
       var ST2 = { sent: '', saved: ' (тестовый режим)', error: ' — ошибка', skipped: ' (почта выключена)' };
       $('#mailLog').innerHTML = d.log.length ? d.log.map(function (l) { return '<li><small>' + stamp(l.at) + '</small><br>' + (KIND[l.kind] || l.kind) + ' → ' + esc(l.to_addr) + '<span class="' + (l.status === 'error' ? 'err' : '') + '">' + (ST2[l.status] || '') + (l.error ? ': ' + esc(l.error) : '') + '</span></li>'; }).join('') : '<li class="empty">Писем пока не было</li>';
     }, fail);
   }
+  function rNotify() {
+    var s = ST.settings, chats = s.tgChats || [], on = !!(s.tgBotName && chats.length);
+    if (document.activeElement !== $('#ntfEmails')) $('#ntfEmails').value = s.notifyEmails || '';
+    $('#tgState').innerHTML = on ? 'Telegram подключён: бот <b>@' + esc(s.tgBotName) + '</b>, пишет в: ' + chats.map(function (c) { return esc(c.name); }).join(', ') + '. Чтобы добавить ещё человека или группу — пусть напишет боту, затем нажмите «Обновить чаты».' : 'Telegram не подключён.';
+    $('#tgSetup').style.display = on ? 'none' : '';
+    $('#tgConnect').textContent = on ? 'Обновить чаты' : 'Подключить Telegram';
+    $('#tgOff').style.display = on ? '' : 'none';
+  }
+  $('#ntfForm').addEventListener('submit', function (e) {
+    e.preventDefault(); $('#ntfErr').textContent = '';
+    api('PUT', '/admin/api/settings', { notifyEmails: $('#ntfEmails').value }).then(function (r) { ST.settings = r.settings; rNotify(); toast('<b>Сохранено</b>'); }, function (er) { $('#ntfErr').textContent = er.message; });
+  });
+  $('#tgConnect').onclick = function () {
+    var btn = this; $('#ntfErr').textContent = ''; btn.disabled = true;
+    api('POST', '/admin/api/telegram', { token: $('#tgToken').value.trim() }).then(function (r) { ST.settings = r.settings; $('#tgToken').value = ''; rNotify(); toast('<b>Telegram подключён</b>'); }, function (er) { $('#ntfErr').textContent = er.message; }).then(function () { btn.disabled = false; });
+  };
+  $('#tgOff').onclick = function () {
+    if (!confirm('Отключить уведомления в Telegram?')) return;
+    api('DELETE', '/admin/api/telegram').then(function (r) { ST.settings = r.settings; rNotify(); toast('<b>Telegram отключён</b>'); }, fail);
+  };
+  $('#ntfTest').onclick = function () {
+    var btn = this; $('#ntfErr').textContent = ''; btn.disabled = true;
+    api('POST', '/admin/api/notify-test').then(function (r) { toast('<b>Проверка</b>' + r.result.map(esc).join('<br>')); }, function (er) { $('#ntfErr').textContent = er.message; }).then(function () { btn.disabled = false; });
+  };
   function saveSetting(body) { api('PUT', '/admin/api/settings', body).then(function (r) { ST.settings = r.settings; toast('<b>Сохранено</b>'); }, fail); }
   $('#setHold').onchange = function () { saveSetting({ holdMinutes: Number(this.value) }); };
   $('#setClose').onchange = function () { saveSetting({ bookingCloseMinutes: Number(this.value) }); };
