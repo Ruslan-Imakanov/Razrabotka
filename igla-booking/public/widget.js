@@ -68,8 +68,8 @@
     '.card.soon .poster{cursor:default}' +
     '.title{font-size:clamp(15px,1.25vw,20px);margin:16px 0 4px;line-height:1.25;font-weight:400}' +
     '.meta{font-size:clamp(11px,.85vw,14px);color:#9a9595;line-height:1.4}' +
-    '.go{align-self:flex-start;margin-top:22px;background:transparent;color:#1f2253;border:1px solid #1f2253;padding:clamp(10px,.9vw,15px) clamp(16px,1.4vw,24px);font-size:clamp(11px,.8vw,13px);letter-spacing:.04em;text-transform:uppercase;transition:background .15s,color .15s}' +
-    '.go:hover,.card:first-child .go{background:#1f2253;color:#fff}' +
+    '.go{align-self:flex-start;margin-top:22px;background:transparent;color:#1f2253;border:1px solid #1f2253;padding:clamp(10px,.9vw,15px) clamp(16px,1.4vw,24px);font-size:clamp(11px,.8vw,13px);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background-color .5s ease-in-out,color .5s ease-in-out}' +
+    '.go:hover,.card:first-child .go{background:#1f2253;color:#fff}.card:first-child .go:hover{background:transparent;color:#1f2253}' +
     ':host(.w-m) .grid{grid-template-columns:repeat(3,1fr)}' +
     ':host(.w-s) .grid{grid-template-columns:1fr 1fr;gap:28px 12px}:host(.w-s) .af{padding:0 16px}' +
     ':host(.w-xs) .grid{grid-template-columns:1fr;gap:40px}:host(.w-xs) .go{align-self:stretch;padding:13px;font-size:13px}:host(.w-xs) .title{font-size:18px}:host(.w-xs) .meta{font-size:13px}';
