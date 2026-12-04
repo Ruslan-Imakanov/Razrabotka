@@ -102,6 +102,14 @@ chown -R igla:igla "$APP_DIR"
 chmod 600 .env
 
 say "6/8 Служба systemd"
+# API Т-Банка (securepay.tinkoff.ru) подписан сертификатом НУЦ Минцифры — добавляем его в доверенные
+if [ ! -f /usr/local/share/ca-certificates/russian_trusted_root_ca.crt ]; then
+  curl -fsSL -o /usr/local/share/ca-certificates/russian_trusted_root_ca.crt https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt
+  curl -fsSL -o /usr/local/share/ca-certificates/russian_trusted_sub_ca.crt https://gu-st.ru/content/lending/russian_trusted_sub_ca_pem.crt
+  update-ca-certificates >/dev/null
+fi
+mkdir -p /etc/systemd/system/igla-booking.service.d
+printf '[Service]\nEnvironment=NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt\n' > /etc/systemd/system/igla-booking.service.d/ca.conf
 cp deploy/igla-booking.service /etc/systemd/system/igla-booking.service
 systemctl daemon-reload
 systemctl enable igla-booking >/dev/null 2>&1
