@@ -269,7 +269,7 @@ function createAdminApi({ db, settings, config, svc, log }) {
     for (const [k, v] of Object.entries(p)) {
       const no = Number(k), price = Number(v);
       if (!TABLE_BY_ID.has(no)) throw new HttpError(400, 'VALIDATION', `Неизвестный стол ${k}`);
-      if (!Number.isInteger(price) || price < 100 || price > 1000000) throw new HttpError(400, 'VALIDATION', `Цена за место за стол ${no} — от 100 до 1 000 000 ₽`);
+      if (!Number.isInteger(price) || price < 1 || price > 1000000) throw new HttpError(400, 'VALIDATION', `Цена за место за стол ${no} — от 1 до 1 000 000 ₽`);
       upd.push([no, price]);
     }
     db.tx(() => { for (const [no, price] of upd) db.run('UPDATE table_prices SET price = ? WHERE table_no = ?', price, no); });
