@@ -25,12 +25,16 @@
   function api(method, path, body) {
     var opt = { method: method, headers: {} };
     if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    // GET не должен «висеть» бесконечно (плохая связь, занятые соединения): через 15 с считаем ошибкой и даём повторить
+    var timer = null;
+    if (method === 'GET' && window.AbortController) { var ac = new AbortController(); opt.signal = ac.signal; timer = setTimeout(function () { ac.abort(); }, 15000); }
     return fetch(API + path, opt).then(function (r) {
+      clearTimeout(timer);
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok) { var err = new Error(d.message || 'Ошибка сети. Попробуйте ещё раз.'); err.status = r.status; err.data = d; throw err; }
         return d;
       });
-    }, function () { var err = new Error('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'); err.status = 0; err.data = {}; throw err; });
+    }, function () { clearTimeout(timer); var err = new Error('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'); err.status = 0; err.data = {}; throw err; });
   }
   function track(kind, film, metrikaId) {
     try { fetch(API + '/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ kind: kind, film: film || '' }), keepalive: true }).catch(function () { /* аналитика не важнее брони */ }); } catch (e) { /* */ }
@@ -60,6 +64,7 @@
 
   var AFISHA_CSS = BASE +
     '.af{max-width:1920px;margin:0 auto;padding:0 30px}' +
+    '.grid>.empty{grid-column:1/-1}.retry{background:none;border:0;padding:0;color:#1f2253;text-decoration:underline;font-size:inherit}' +
     '.af-h{font-size:clamp(30px,3.4vw,52px);letter-spacing:.04em;margin:0 0 30px;line-height:1.1}' +
     '.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 14px}' +
     '.card{display:flex;flex-direction:column;min-width:0}' +
@@ -191,8 +196,9 @@
   /* ================= живые обновления ================= */
   var live = (function () {
     var subs = [], es = null, pollTimer = null;
+    function stop() { if (es) { try { es.close(); } catch (e) { /* */ } es = null; } }
     function start() {
-      if (es || pollTimer) return;
+      if (es || pollTimer || !subs.length || document.hidden) return;
       if (!window.EventSource) { pollTimer = setInterval(function () { emit({ all: true }); }, 30000); return; }
       try {
         es = new EventSource(API + '/api/stream');
@@ -203,7 +209,14 @@
       } catch (e) { pollTimer = setInterval(function () { emit({ all: true }); }, 30000); }
     }
     function emit(d) { subs.forEach(function (fn) { try { fn(d); } catch (e) { /* */ } }); }
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) emit({ all: true, wake: true }); });
+    // фоновые вкладки не держат соединение: браузер даёт на один сервер всего ~6 соединений,
+    // и несколько открытых вкладок с «живым» потоком могли не пустить запрос афиши
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stop(); return; }
+      start(); emit({ all: true, wake: true });
+    });
+    addEventListener('pagehide', stop);
+    addEventListener('pageshow', function (e) { if (e.persisted) { start(); emit({ all: true, wake: true }); } });
     return { on: function (fn) { subs.push(fn); start(); } };
   })();
 
@@ -225,7 +238,7 @@
     var root = host.attachShadow({ mode: 'open' });
     var bookingUrl = host.getAttribute('data-booking-url') || '/booking';
     var title = host.hasAttribute('data-title') ? host.getAttribute('data-title') : 'Афиша';
-    root.innerHTML = '<style>' + AFISHA_CSS + '</style><section class="af">' + (title ? '<h2 class="af-h serif">' + esc(title) + '</h2>' : '') + '<div class="grid" aria-busy="true"></div></section>';
+    root.innerHTML = '<style>' + AFISHA_CSS + '</style><section class="af">' + (title ? '<h2 class="af-h serif">' + esc(title) + '</h2>' : '') + '<div class="grid" aria-busy="true"><div class="empty">Загружаем афишу…</div></div></section>';
     var grid = root.querySelector('.grid');
     watchWidth(host, { m: 1000, s: 760, xs: 480 });
 
@@ -260,8 +273,17 @@
         grid.appendChild(card);
       });
     }
-    var t = null;
-    function load() { api('GET', '/api/afisha').then(function (d) { render(d.films || []); }, function () { if (!grid.children.length) grid.innerHTML = '<div class="empty">Не удалось загрузить афишу. Обновите страницу.</div>'; }); }
+    var t = null, loaded = false, tries = 0, retryTimer = null;
+    function load() {
+      clearTimeout(retryTimer);
+      api('GET', '/api/afisha').then(function (d) { loaded = true; tries = 0; render(d.films || []); }, function () {
+        if (loaded) return; // афиша уже на экране — не затираем её из-за разового сбоя
+        tries++;
+        grid.innerHTML = '<div class="empty">Не удалось загрузить афишу. <button class="retry" type="button">Обновить</button></div>';
+        grid.querySelector('.retry').onclick = function () { grid.innerHTML = '<div class="empty">Загружаем афишу…</div>'; load(); };
+        if (tries < 6) retryTimer = setTimeout(load, Math.min(30000, 3000 * tries));
+      });
+    }
     live.on(function () { clearTimeout(t); t = setTimeout(load, 800); });
     load();
   }

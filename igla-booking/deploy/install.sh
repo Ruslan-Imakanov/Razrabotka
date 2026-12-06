@@ -134,6 +134,11 @@ MY_IP="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="s
 DNS_IP="$(dig +short A "$DOMAIN" @dns1.yandex.net | tail -1)"
 if [ -n "$MY_IP" ] && [ "$MY_IP" = "$DNS_IP" ]; then
   certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect
+  # HTTP/2: все запросы виджета идут по одному соединению, а не упираются в лимит ~6 соединений браузера
+  NGX=/etc/nginx/sites-available/igla-booking
+  cp "$NGX" /root/nginx-igla.bak
+  grep -q http2 "$NGX" || sed -i -E 's/listen (.*)443 ssl/listen \1443 ssl http2/' "$NGX"
+  if nginx -t; then systemctl reload nginx; else cp /root/nginx-igla.bak "$NGX"; systemctl reload nginx; fi
   HTTPS_OK=1
 else
   HTTPS_OK=0
