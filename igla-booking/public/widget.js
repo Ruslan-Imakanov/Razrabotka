@@ -327,7 +327,7 @@
         var left = x.freeSeats > 0 ? 'Свободно ' + x.freeSeats + ' ' + plural(x.freeSeats, 'билет', 'билета', 'билетов') : 'Мест нет';
         var a = el('a', { class: 'uc', href: u.href }, '<div class="up-p" style=\'' + esc(bg) + '\' role="img" aria-label="' + esc(x.title) + '"></div>' +
           '<div class="up-i"><h3 class="up-t">' + esc(x.title) + '</h3><div class="up-d">' + esc(x.weekday + ' ' + x.dateLabel + ', ' + x.time) + '</div>' +
-          '<div class="up-pr">От ' + fmtRub(x.minPrice) + '</div><div class="up-f' + (x.freeSeats > 0 ? '' : ' out') + '">' + esc(left) + '</div></div>');
+          '<div class="up-pr">От ' + Math.round(x.minPrice) + '₽</div><div class="up-f' + (x.freeSeats > 0 ? '' : ' out') + '">' + esc(left) + '</div></div>');
         a.onclick = function (e) {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
           if (bookingInstance && u.pathname === location.pathname) { e.preventDefault(); history.pushState(null, '', u.pathname + u.search + u.hash); bookingInstance.load(x.id, true); }
