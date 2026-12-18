@@ -143,6 +143,7 @@ function createApp(config, { logger } = {}) {
   /* ================= публичное API для блоков на сайте ================= */
   r.get('/api/health', async (req, res) => json(res, 200, { ok: true, mode: config.paymentMode }));
   r.get('/api/afisha', async (req, res) => json(res, 200, { films: svc.afisha() }));
+  r.get('/api/upcoming', async (req, res) => json(res, 200, { shows: svc.upcoming() }));
   r.get('/api/film', async (req, res, { url }) => json(res, 200, svc.filmState(url.searchParams.get('id'))));
   r.get('/api/stream', async (req, res, { ip }) => live.subscribe(req, res, ip, corsHeaders(req)));
 

@@ -50,6 +50,12 @@ test('оплата через Т-Банк: полный путь, защита �
     assert.equal(f.json.sessions[0].freeSeats, 30);
     assert.equal(f.json.minPrice, 7500);
     assert.equal(f.json.hall.tables.length, 14);
+    const u = await T.req('GET', '/api/upcoming');
+    assert.equal(u.json.shows.length, 1);
+    assert.equal(u.json.shows[0].title, 'Ла-Ла Ленд');
+    assert.equal(u.json.shows[0].freeSeats, 30);
+    assert.equal(u.json.shows[0].minPrice, 7500);
+    assert.equal(u.json.shows[0].sessionId, session.id);
   });
 
   await t.test('проверка формы на сервере', async () => {
@@ -207,9 +213,11 @@ test('оплата через Т-Банк: полный путь, защита �
     const w = await T.guest('POST', '/api/waitlist', { sessionId: session.id, name: 'Светлана', email: 'svetlana@example.com' });
     assert.equal(w.status, 200, w.text);
     const bk = T.app.svc.bookingByPublic(pid);
+    const seatsBefore = (await T.req('GET', '/api/upcoming')).json.shows[0].freeSeats;
     const r = await T.admin('POST', `/admin/api/bookings/${bk.id}/cancel`, { refund: true, notify: true });
     assert.equal(r.status, 200, r.text);
     assert.equal(r.json.booking.status, 'cancelled');
+    assert.equal((await T.req('GET', '/api/upcoming')).json.shows[0].freeSeats, seatsBefore + 5, 'после возврата места снова свободны (столы 1 и 5 = 5 мест)');
     assert.equal(payment.status, 'REFUNDED');
     assert.ok(payment.cancelBody.Receipt, 'чек возврата передан в банк');
     await sleep(300);

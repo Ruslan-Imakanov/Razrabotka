@@ -1,6 +1,7 @@
 /*! ИГЛА · мастерская кино — блоки «Афиша» и «Бронирование» для сайта на Тильде.
  *  Вставка (блок T123 «HTML-код»):
  *    <div data-igla="afisha" data-booking-url="/booking"></div>
+ *    <div data-igla="upcoming" data-booking-url="/booking"></div>   (блок «Ближайшие кинопоказы»)
  *    <div data-igla="booking"></div>
  *    <script src="https://АДРЕС-СЕРВЕРА/widget.js" defer></script>
  */
@@ -220,6 +221,22 @@
     return { on: function (fn) { subs.push(fn); start(); } };
   })();
 
+  var UPCOMING_CSS = BASE +
+    '.up{max-width:1920px;margin:0 auto;padding:0 30px}' +
+    '.up-h{font-size:clamp(15px,1.2vw,20px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin:0 0 22px;line-height:1.2}' +
+    '.retry{background:none;border:0;padding:0;color:#1f2253;text-decoration:underline;font-size:inherit}' +
+    '.ug{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.ug>.empty{grid-column:1/-1}' +
+    '.uc{display:flex;gap:10px;min-width:0;border:1px solid #1a1a1a;padding:8px;color:inherit;text-decoration:none;background:transparent;transition:background-color .3s ease-in-out}' +
+    '.uc:hover{background:rgba(31,34,83,.06)}.uc:focus-visible{outline:2px solid #1f2253;outline-offset:2px}' +
+    '.up-p{flex:0 0 36%;aspect-ratio:1/1;background:#1f2253 center/cover no-repeat}' +
+    '.up-i{display:flex;flex-direction:column;min-width:0;flex:1}' +
+    '.up-t{font-size:clamp(15px,1.3vw,21px);font-weight:700;text-transform:uppercase;line-height:1.15;margin:0 0 10px;overflow-wrap:anywhere}' +
+    '.up-d,.up-pr{font-size:clamp(11px,.85vw,14px);line-height:1.5}' +
+    '.up-f{margin-top:auto;padding-top:10px;font-size:clamp(11px,.9vw,14px);color:#8a8585}.up-f.out{color:#b03a2e}' +
+    ':host(.w-m) .ug{grid-template-columns:repeat(2,1fr)}' +
+    ':host(.w-s) .up{padding:0 16px}:host(.w-s) .ug{grid-template-columns:1fr 1fr;gap:12px}' +
+    ':host(.w-xs) .ug{grid-template-columns:1fr}:host(.w-xs) .up-p{flex-basis:34%}:host(.w-xs) .up-t{font-size:17px}:host(.w-xs) .up-d,:host(.w-xs) .up-pr{font-size:13px}:host(.w-xs) .up-f{font-size:13px}';
+
   function watchWidth(host, sizes) {
     function apply(w) {
       host.classList.toggle('w-m', w < sizes.m && w >= sizes.s);
@@ -281,6 +298,51 @@
         tries++;
         grid.innerHTML = '<div class="empty">Не удалось загрузить афишу. <button class="retry" type="button">Обновить</button></div>';
         grid.querySelector('.retry').onclick = function () { grid.innerHTML = '<div class="empty">Загружаем афишу…</div>'; load(); };
+        if (tries < 6) retryTimer = setTimeout(load, Math.min(30000, 3000 * tries));
+      });
+    }
+    live.on(function () { clearTimeout(t); t = setTimeout(load, 800); });
+    load();
+  }
+
+  /* ================= БЛИЖАЙШИЕ КИНОПОКАЗЫ ================= */
+  function mountUpcoming(host) {
+    var root = host.attachShadow({ mode: 'open' });
+    var bookingUrl = host.getAttribute('data-booking-url') || '/booking';
+    var title = host.hasAttribute('data-title') ? host.getAttribute('data-title') : 'Ближайшие кинопоказы';
+    var limit = Math.max(1, parseInt(host.getAttribute('data-limit'), 10) || 4);
+    root.innerHTML = '<style>' + UPCOMING_CSS + '</style><section class="up">' + (title ? '<h2 class="up-h">' + esc(title) + '</h2>' : '') + '<div class="ug" aria-busy="true"><div class="empty">Загружаем сеансы…</div></div></section>';
+    var grid = root.querySelector('.ug');
+    watchWidth(host, { m: 1000, s: 760, xs: 480 });
+
+    function linkFor(id) { var u = new URL(bookingUrl, location.href); u.searchParams.set('film', id); return u; }
+    function render(shows) {
+      grid.removeAttribute('aria-busy');
+      shows = shows.slice(0, limit);
+      if (!shows.length) { grid.innerHTML = '<div class="empty">Скоро здесь появятся новые показы.</div>'; return; }
+      grid.innerHTML = '';
+      shows.forEach(function (x) {
+        var u = linkFor(x.id);
+        var bg = x.poster ? 'background-image:url(' + JSON.stringify(x.poster) + ')' : 'background:#1f2253';
+        var left = x.freeSeats > 0 ? 'Свободно ' + x.freeSeats + ' ' + plural(x.freeSeats, 'билет', 'билета', 'билетов') : 'Мест нет';
+        var a = el('a', { class: 'uc', href: u.href }, '<div class="up-p" style=\'' + esc(bg) + '\' role="img" aria-label="' + esc(x.title) + '"></div>' +
+          '<div class="up-i"><h3 class="up-t">' + esc(x.title) + '</h3><div class="up-d">' + esc(x.weekday + ' ' + x.dateLabel + ', ' + x.time) + '</div>' +
+          '<div class="up-pr">От ' + fmtRub(x.minPrice) + '</div><div class="up-f' + (x.freeSeats > 0 ? '' : ' out') + '">' + esc(left) + '</div></div>');
+        a.onclick = function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+          if (bookingInstance && u.pathname === location.pathname) { e.preventDefault(); history.pushState(null, '', u.pathname + u.search + u.hash); bookingInstance.load(x.id, true); }
+        };
+        grid.appendChild(a);
+      });
+    }
+    var t = null, loaded = false, tries = 0, retryTimer = null;
+    function load() {
+      clearTimeout(retryTimer);
+      api('GET', '/api/upcoming').then(function (d) { loaded = true; tries = 0; render(d.shows || []); }, function () {
+        if (loaded) return;
+        tries++;
+        grid.innerHTML = '<div class="empty">Не удалось загрузить сеансы. <button class="retry" type="button">Обновить</button></div>';
+        grid.querySelector('.retry').onclick = function () { grid.innerHTML = '<div class="empty">Загружаем сеансы…</div>'; load(); };
         if (tries < 6) retryTimer = setTimeout(load, Math.min(30000, 3000 * tries));
       });
     }
@@ -768,6 +830,7 @@
       var kind = n.getAttribute('data-igla');
       try {
         if (kind === 'afisha') mountAfisha(n);
+        else if (kind === 'upcoming') mountUpcoming(n);
         else if (kind === 'booking') { if (bookingInstance) { n.textContent = ''; continue; } mountBooking(n); }
       } catch (e) { if (window.console) console.error('[igla]', e); }
     }

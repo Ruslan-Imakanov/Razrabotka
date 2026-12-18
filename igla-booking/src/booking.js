@@ -66,6 +66,20 @@ function createBookingService({ db, config, settings, tbank, mailer, notifier = 
     return out.map(({ createdAt, ...x }) => x);
   }
 
+  /** Блок «Ближайшие кинопоказы»: по одному ближайшему сеансу каждого фильма, с ценой и свободными местами. */
+  function upcoming() {
+    const minPrice = Math.min(...Object.values(prices()));
+    const out = [];
+    for (const f of db.all('SELECT * FROM films WHERE show = 1')) {
+      const ss = openSessions(f.id);
+      const s = ss.find((x) => freeSeats(x.id) > 0) || ss[0];
+      if (!s) continue;
+      const free = freeSeats(s.id);
+      out.push({ id: f.id, title: f.title, poster: posterUrl(f), sessionId: s.id, date: s.date, time: s.time, weekday: U.weekday(s.date), dateLabel: U.dateLabel(s.date), startsAt: s.starts_at, freeSeats: free, minPrice });
+    }
+    return out.sort((a, b) => a.startsAt - b.startsAt);
+  }
+
   function filmState(filmId) {
     let f = filmId ? db.get('SELECT * FROM films WHERE id = ? AND show = 1', String(filmId)) : null;
     let fallback = false;
@@ -581,7 +595,7 @@ function createBookingService({ db, config, settings, tbank, mailer, notifier = 
   }
 
   return {
-    film, session, booking, payment, bookingByPublic, prices, takenTables, freeSeats, isOpen, publicFilm, afisha, filmState,
+    film, session, booking, payment, bookingByPublic, prices, takenTables, freeSeats, isOpen, publicFilm, afisha, upcoming, filmState,
     quote, findPromo, normPromo, createHold, startPayment, onPaid, refundPayment, release, handleNotification,
     publicBooking, payLink, abandon, expireDue, sendTicket, sendReminders, notifyWaitlist, addWaitlist,
     adminCancel, closeTable, openTable, checkIn, bookingPageFor, ticketUrl, ctx, busy,
